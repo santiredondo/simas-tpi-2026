@@ -8,7 +8,7 @@
 
 ## 1. Qué es
 
-Un ERP web para una empresa de manufactura: administra el catálogo de productos con su stock, la cartera de clientes, el registro de ventas con descuento automático de existencias, y el acceso de los usuarios con roles y permisos.
+Un ERP web para una empresa de manufactura: administra el catálogo de productos con su stock, la cartera de clientes, el registro de ventas con descuento automático de existencias, el registro de compras con reposición de stock y costo, y el acceso de los usuarios con roles y permisos.
 
 Está construido en Python con Flask y MariaDB, y corre en el navegador.
 
@@ -26,6 +26,9 @@ La misma gestión para la cartera de clientes, con razón social, documento, ema
 
 ### Ventas
 El módulo central. Se elige un cliente, se agregan productos y se confirma. **Al confirmar, el sistema descuenta el stock** y deja registrado cada movimiento. Si la venta se anula, el stock vuelve y queda el rastro de las dos operaciones.
+
+### Proveedores y compras
+El espejo de clientes y ventas, para quien compra. Se elige un proveedor, se agregan productos con su costo y se confirma: **el stock sube**, queda el movimiento en el libro y el **costo del producto se actualiza por promedio ponderado**. Anular una compra resta el stock, pero se rechaza si esa mercadería ya se vendió. Solo acceden el rol Comprador y el Administrador, validado en el servidor.
 
 ### Usuarios y seguridad
 Administración de usuarios con tres roles (Administrador, Vendedor, Comprador), ingreso con email y contraseña, y un conjunto de defensas que se detallan más abajo.
@@ -137,7 +140,19 @@ Las reglas de negocio viven fuera de las vistas a propósito: se pueden probar s
 
 ### La base de datos
 
-Nueve tablas: productos, clientes, ventas, renglones de venta, movimientos de stock, usuarios, roles, auditoría de accesos y solicitudes de restablecimiento.
+Trece tablas: productos, clientes, ventas, renglones de venta, proveedores, compras, renglones de compra, movimientos de stock, usuarios, roles, auditoría de accesos, solicitudes de restablecimiento y sugerencias de reposición.
+
+---
+
+### La función de IA: sugerencia de reposición
+
+El sistema analiza las ventas de los últimos 60 días de cada producto y propone qué comprar y cuánto, anticipando el quiebre de stock en lugar de reaccionar cuando ya se cruzó el mínimo. Es un enfoque **híbrido**:
+
+- **Los números los calcula Python** con un modelo estadístico de punto de reposición con stock de seguridad. Son reproducibles y auditables: la misma serie y los mismos parámetros dan siempre el mismo resultado.
+- **Un modelo de lenguaje, si hay clave, solo redacta** la explicación en castellano a partir de esos números. No calcula ni agrega cifras: si su texto menciona un número que no se le envió, se descarta. Sin clave, o si la API falla, la explicación sale de una plantilla y el sistema funciona igual.
+- **La IA sugiere, la persona confirma.** Aceptar una sugerencia crea una compra en *borrador*; recién cuando alguien la revisa y la confirma en Compras cambia el stock.
+
+Detalle de fórmulas, sensibilidad y limitaciones en `docs/reposicion-diseno.md`.
 
 ---
 
@@ -166,7 +181,9 @@ Cada módulo fue probado operación por operación contra la base de datos real,
 | Seguridad (automatizadas) | 13 |
 | Caducidad de sesión | 5 |
 | Alta de cliente desde la venta | 5 |
-| **Total** | **87** |
+| Compras, proveedores, costo y permisos (automatizadas) | 28 |
+| Sugerencia de reposición: cálculo, flujo, IA simulada y permisos (automatizadas) | 29 |
+| **Total** | **144** |
 
 ### Las pruebas encontraron un error real
 
@@ -186,14 +203,12 @@ Es un buen ejemplo de para qué sirven las pruebas: no para confirmar que todo s
 
 **Es seguro por diseño, no por agregado.** El control de permisos vive en el servidor; esconder un botón en la interfaz no protege nada, porque una URL se puede escribir a mano.
 
-**Está probado.** 87 pruebas, de las cuales buena parte verifica que el sistema **rechace** lo que tiene que rechazar: vender más de lo que hay, repetir un código, reabrir una venta cerrada, entrar donde no corresponde.
+**Está probado.** 144 pruebas, de las cuales buena parte verifica que el sistema **rechace** lo que tiene que rechazar: vender más de lo que hay, repetir un código, reabrir una venta cerrada, entrar donde no corresponde.
 
 ---
 
 ## 10. Qué viene después
 
-- **Registro de compras** — el espejo de las ventas: repone stock en lugar de descontarlo.
-- **Sugerencia de reposición con IA** — analizar el histórico de ventas para proponer qué comprar y cuánto, anticipando el quiebre de stock en lugar de reaccionar cuando ya se cruzó el mínimo. El criterio es que **la IA sugiere y la persona confirma**: nunca toca el stock por su cuenta.
 - **Publicación en internet**, con autenticación externa mediante Google. La decisión de diseño ya está tomada: Google diría *quién es* la persona, pero el rol y los permisos seguirían saliendo de nuestra base. Un ERP no delega en un tercero quién es administrador.
 
 ---
@@ -211,5 +226,5 @@ Es un buen ejemplo de para qué sirven las pruebas: no para confirmar que todo s
 | Usuarios, roles y autenticación | Completo, 29 pruebas |
 | Medidas de seguridad adicionales | Completo, 13 pruebas |
 | Casos de uso del flujo de ventas | Completo, 8 casos documentados |
-| Registro de compras | Pendiente |
-| Sugerencia de reposición con IA | Pendiente |
+| Registro de compras y proveedores | Completo, 28 pruebas |
+| Sugerencia de reposición con IA | Completo, 29 pruebas |

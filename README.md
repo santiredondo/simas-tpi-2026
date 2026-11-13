@@ -63,6 +63,18 @@ python run.py
 
 Abrir http://localhost:5000
 
+**7. (Opcional) Datos y explicaciones de la sugerencia de reposición**:
+
+```
+python simular_historial.py
+```
+
+Genera 90 días de ventas simuladas (una sola vez; no duplica) para que
+«Reposición» tenga con qué trabajar. Los números de las sugerencias los calcula
+siempre el código. Si además querés que la explicación la redacte un modelo de
+lenguaje, completá `ANTHROPIC_API_KEY` en el `.env`; sin clave el sistema usa un
+texto automático y funciona igual.
+
 **Usuarios de desarrollo** — uno por integrante. Los crea `semillas.py`:
 
 | Integrante | Email | Contraseña | Rol |
@@ -86,12 +98,18 @@ erp/
   extensiones.py     instancia de SQLAlchemy
   modelos.py         modelos de datos
   validaciones.py    validación de formularios
-  servicios.py       reglas de negocio de ventas (stock, confirmación, anulación)
+  servicios.py       reglas de negocio de ventas y compras (stock, costo, confirmación, anulación)
+  reposicion.py      cálculo de la sugerencia de reposición (funciones puras)
+  explicacion.py     explicación en castellano: plantilla o LLM opcional
+  servicio_reposicion.py  sugerencias en la base y decisión humana (aceptar/rechazar)
   seguridad.py       hash de contraseñas, sesión y control de acceso por rol
   vistas/
     productos.py     CRUD de productos (blueprint)
     clientes.py      CRUD de clientes (blueprint)
     ventas.py        registro de ventas (blueprint)
+    proveedores.py   CRUD de proveedores (blueprint, compradores y administradores)
+    compras.py       registro de compras (blueprint, compradores y administradores)
+    reposicion.py    sugerencias de reposición (blueprint, compradores y administradores)
     usuarios.py      CRUD de usuarios (blueprint, solo administradores)
     auth.py          ingreso y salida del sistema
   templates/         plantillas Jinja2
@@ -100,6 +118,9 @@ docs/                modelado de procesos, diseño y decisiones técnicas
 sql/                 script MariaDB del flujo de venta (checkpoint 4)
 run.py               punto de entrada
 semillas.py          datos de ejemplo
+migrar_compras.py    migración idempotente para bases anteriores a compras
+migrar_reposicion.py migración idempotente para bases anteriores a reposición
+simular_historial.py 90 días de ventas simuladas (una sola vez) para probar reposición
 ```
 
 ---
@@ -118,7 +139,7 @@ semillas.py          datos de ejemplo
 | Módulo de clientes | ✅ |
 | Registro de ventas (con descuento de stock) | ✅ |
 | Workshop 5 · Checkpoint 2 — resumen, diagrama y multimedia | ✅ [docs/resumen-erp.md](docs/resumen-erp.md) · [guía NotebookLM](docs/guia-notebooklm.md) |
-| Registro de compras | ⬜ |
+| Registro de compras (con proveedores y costo por promedio ponderado) | ✅ [docs/compras-diseno.md](docs/compras-diseno.md) |
 | Workshop 4 · Checkpoint 1 — campos de usuario y autenticación | ✅ [docs/usuarios-y-autenticacion.md](docs/usuarios-y-autenticacion.md) |
 | Administración de usuarios + login | ✅ |
-| IA — sugerencia de reposición | ⬜ |
+| IA — sugerencia de reposición (números en Python, texto opcional por LLM) | ✅ [docs/reposicion-diseno.md](docs/reposicion-diseno.md) |

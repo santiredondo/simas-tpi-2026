@@ -221,4 +221,4 @@ Tres datos para chequear específicamente, porque son los que más se citan y m�
 - **9 tablas** en la base de datos
 - **3 roles**: Administrador, Vendedor, Comprador
 
-Y lo más importante: **si el audio o el video afirma que algo funciona y no lo tenemos implementado**, hay que corregirlo. Por ejemplo, el módulo de compras y la sugerencia de reposición con IA todavía están pendientes. Entregar material que promete lo que el sistema no hace es el peor error posible en una defensa, porque la primera pregunta va a ser justamente sobre eso.
+Y lo más importante: **si el audio o el video afirma que algo funciona y no lo tenemos implementado**, hay que corregirlo. Por ejemplo, la publicación en internet con autenticación por Google todavía está pendiente. (El módulo de compras y la sugerencia de reposición con IA ya están implementados.) Entregar material que promete lo que el sistema no hace es el peor error posible en una defensa, porque la primera pregunta va a ser justamente sobre eso.

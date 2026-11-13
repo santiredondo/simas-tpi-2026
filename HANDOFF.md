@@ -29,8 +29,8 @@ Esa exigencia determinó casi todas las decisiones que siguen. Si vas a cambiar 
 | Registro de ventas con descuento de stock | Terminado | 21 automatizadas |
 | Usuarios, roles y autenticación | Terminado | 29 (manuales) + 13 automatizadas |
 | Caducidad de sesión | Terminado | 5 automatizadas |
-| **Registro de compras** | **Pendiente** | — |
-| **IA: sugerencia de reposición** | **Pendiente** | — |
+| Registro de compras y proveedores | Terminado | 28 automatizadas |
+| IA: sugerencia de reposición (híbrido: números en Python, texto opcional por LLM) | Terminado | 29 automatizadas |
 | Publicación en internet | Pendiente | — |
 
 ### Entregas de la cátedra ya cumplidas
@@ -43,6 +43,8 @@ Esa exigencia determinó casi todas las decisiones que siguen. Si vas a cambiar 
 | Workshop 4 — usuarios y autenticación | `docs/usuarios-y-autenticacion.md` |
 | Workshop 5 CP1 — clientes y ventas | `docs/clientes-y-ventas-diseno.md` |
 | Workshop 5 CP2 — resumen y multimedia | `docs/resumen-erp.md`, `docs/guia-notebooklm.md` |
+| Registro de compras | `docs/compras-diseno.md` |
+| Sugerencia de reposición con IA | `docs/reposicion-diseno.md` |
 
 ---
 
@@ -56,14 +58,20 @@ erp/
                      before_request que controla TODO el acceso
   config.py          configuración leída del .env
   extensiones.py     instancia de SQLAlchemy (vive sola para evitar imports circulares)
-  modelos.py         los 9 modelos de datos
+  modelos.py         los 13 modelos de datos
   validaciones.py    validación de formularios (devuelve datos limpios + errores por campo)
-  servicios.py       reglas de negocio de ventas: confirmar, anular, mover stock
+  servicios.py       reglas de negocio de ventas y compras: confirmar, anular, mover stock, costo
+  reposicion.py      cálculo de la sugerencia: funciones PURAS (sin Flask ni base)
+  explicacion.py     texto de la sugerencia: plantilla o LLM opcional, con respaldo
+  servicio_reposicion.py  lee ventas, guarda sugerencias, acepta/rechaza (decisión humana)
   seguridad.py       hash, sesión, roles, CSRF, bloqueo y política de contraseñas
   vistas/
     productos.py     CRUD de productos
     clientes.py      CRUD de clientes
     ventas.py        registro de ventas
+    proveedores.py   CRUD de proveedores (COMPRADOR y ADMINISTRADOR)
+    compras.py       registro de compras (COMPRADOR y ADMINISTRADOR)
+    reposicion.py    sugerencias de reposición (COMPRADOR y ADMINISTRADOR)
     usuarios.py      CRUD de usuarios (solo ADMINISTRADOR)
     auth.py          login, logout, recuperación y cambio de contraseña
   templates/         plantillas Jinja2
@@ -71,8 +79,13 @@ erp/
 docs/                toda la documentación entregada a la cátedra
 sql/                 script MariaDB del flujo de venta (entrega aparte)
 run.py               punto de entrada
-semillas.py          datos de ejemplo (roles, usuarios, productos, clientes)
+semillas.py          datos de ejemplo (roles, usuarios, productos, clientes, proveedores)
+migrar_compras.py    migración idempotente del módulo de compras (ver 6.3)
+migrar_reposicion.py migración idempotente del módulo de reposición
+simular_historial.py 90 días de ventas simuladas para probar reposición (no duplica)
 prueba_ventas.py     21 comprobaciones del flujo de ventas
+prueba_compras.py    28 comprobaciones de compras, costo y permisos
+prueba_reposicion.py 29 comprobaciones de cálculo, flujo, LLM falso y permisos
 prueba_seguridad.py  13 comprobaciones de las defensas
 prueba_caducidad.py   5 comprobaciones de la caducidad de sesión
 ```
@@ -171,9 +184,11 @@ Son credenciales **de desarrollo local**. Si esto alguna vez se publica, hay que
 python prueba_ventas.py       # 21 comprobaciones
 python prueba_seguridad.py    # 13 comprobaciones
 python prueba_caducidad.py    #  5 comprobaciones
+python prueba_compras.py      # 28 comprobaciones
+python prueba_reposicion.py   # 29 comprobaciones
 ```
 
-Las tres se pueden correr las veces que haga falta: crean sus propios datos y los dejan desactivados al terminar.
+Las cinco se pueden correr las veces que haga falta: crean sus propios datos y los dejan desactivados al terminar.
 
 ---
 
@@ -194,7 +209,7 @@ El tipo `DATETIME` de MariaDB no almacena la zona horaria. Si guardás una fecha
 El `before_request` valida un token en **cada** POST, incluido el login.
 
 - En las plantillas: agregá `{{ campo_csrf() }}` dentro de cada `<form method="post">`. Si te lo olvidás, el formulario devuelve HTTP 400.
-- En las pruebas: hay que leer el token del formulario antes de postear. Las tres pruebas tienen una función `csrf()` que lo hace.
+- En las pruebas: hay que leer el token del formulario antes de postear. Las pruebas tienen una función `csrf()` que lo hace.
 
 ### 6.3 Migraciones: no hay Alembic
 
@@ -209,6 +224,8 @@ db.session.commit()
 ```
 
 Y después actualizá `database/erp_script_grupo_21.sql` para que el script siga reflejando el esquema real.
+
+El módulo de compras se migró así: `migrar_compras.py` (idempotente, se puede correr dos veces) es el ejemplo a copiar. Si tenés una base creada antes de compras, correlo una vez.
 
 ### 6.4 El documento del cliente es opcional pero único
 
@@ -242,32 +259,38 @@ Si necesitás regenerar un diagrama:
 pip install svglib reportlab rlPyCairo
 ```
 
+### 6.8 Mostrá las fechas con `hora_local`
+
+**RESUELTO.** Las fechas están en UTC, así que mostrarlas con `strftime` directo las **adelanta** 3 horas respecto de Argentina (UTC está 3 horas por delante). La conversión vive en una única función, `a_hora_local()` de `modelos.py`, que usan el filtro de plantilla `hora_local` y los mensajes flash de Python (acceso anterior en `auth.py`).
+
+Regla: **ningún `strftime` sobre una fecha de la base fuera de `a_hora_local`**. En plantillas usá `{{ fecha|hora_local }}` (o `hora_local('%d/%m/%Y')` para otro formato); en Python, `a_hora_local(fecha, formato)`.
+
 ---
 
 ## 7. Lo que sigue
 
-### 7.1 Registro de compras (el próximo paso natural)
+### 7.1 Registro de compras — HECHO
 
-Es el **espejo de las ventas**: en lugar de descontar stock, lo repone.
+Implementado como espejo de ventas. Diseño completo en `docs/compras-diseno.md`. Lo que conviene saber para tocarlo:
 
-Casi todo el diseño se puede copiar de ventas:
-- Mismo ciclo `BORRADOR → CONFIRMADA → ANULADA`
-- Mismo bloqueo de fila al confirmar
-- Mismos movimientos de stock, pero de tipo `INGRESO` con origen `COMPRA`
-- En lugar de `cliente`, un `proveedor` (la tabla **todavía no existe**: hay que crearla)
-- La línea guarda `costo_unitario` en vez de `precio_unitario`
+- **Costo por promedio ponderado** (decisión cerrada, ver `docs/decisiones-tecnicas.md`): al confirmar, `producto.costo = (stock_previo·costo + cantidad·costo_unitario) / (stock_previo + cantidad)`, redondeado a 2 decimales ROUND_HALF_UP. Si el costo es NULL o el stock previo es 0, el costo es el de la compra.
+- **Anular NO recalcula el costo**, a propósito. No lo "arregles": está documentado y hay una prueba que lo fija.
+- **Anular se rechaza si el stock ya se vendió** (mensaje con producto, stock actual y cantidad ingresada).
+- Permisos: solo COMPRADOR y ADMINISTRADOR, con `before_request` + `rol_requerido` en cada blueprint.
+- `movimiento_stock.origen` suma `COMPRA`; la anulación de compra usa `ANULACION` con `compra_id` cargado.
 
-Al confirmar una compra habría que actualizar `producto.costo`. **Decisión pendiente:** usar el último costo o un promedio ponderado. Está anotado en `docs/decisiones-tecnicas.md`.
+### 7.2 IA: sugerencia de reposición — HECHO
 
-Reutilizá `servicios.py`: la función de confirmar compra es muy parecida a `confirmar_venta`, pero sumando en lugar de restando.
+Implementado con un enfoque **híbrido**. Diseño completo (fórmulas, por qué cada parámetro, análisis de sensibilidad y limitaciones) en `docs/reposicion-diseno.md`. Lo que conviene saber para tocarlo:
 
-### 7.2 IA: sugerencia de reposición
-
-La parte de IA que pide la materia. Ya hay una tabla modelada para esto en el diseño original (`SugerenciaReposicion`), pero **todavía no está implementada en `modelos.py`**.
-
-La idea: analizar el histórico de ventas por producto, estimar el ritmo de consumo y proponer qué comprar y cuánto, anticipando el quiebre de stock en lugar de reaccionar cuando ya se cruzó el mínimo.
-
-**Regla que no se negocia: la IA sugiere, la persona confirma.** Nunca toca stock ni crea compras por su cuenta. Por eso la sugerencia va en una tabla aparte con un campo `aceptada` que empieza en `null`.
+- **Regla que no se negocia: la IA sugiere, la persona confirma.** Recalcular solo inserta filas en `sugerencia_reposicion`; aceptar crea una compra en **BORRADOR** (no la confirma); nada toca stock ni movimientos. Hay pruebas que lo fijan.
+- **Los números salen de Python, no de un modelo de lenguaje** (`erp/reposicion.py`, funciones puras): punto de reposición con stock de seguridad, `SS = z·σ·√L`, `ROP = d̄·L + SS`, `Q = ⌈d̄·(L+T) + SS − stock⌉`. Constantes y su porqué en `erp/config.py`.
+- **El LLM solo redacta** la explicación (`erp/explicacion.py`). Se le mandan solo las cifras ya calculadas, y si su texto menciona un número que no se envió se descarta. Sin `ANTHROPIC_API_KEY`, o ante cualquier error de la API, se usa una plantilla; el error va al log, nunca a pantalla. **No "arregles" esto haciendo que el modelo calcule.**
+- `producto.demora_reposicion_dias` (INT, DEFAULT 7, CHECK > 0) es la demora del proveedor y se carga en el formulario del producto.
+- Migración de una base existente: `migrar_reposicion.py` (idempotente). Datos de ejemplo: `simular_historial.py` (corre una sola vez; `--en-seco` para ver el plan).
+- Solo la sugerencia más reciente de cada producto se puede aceptar; una resuelta no se resuelve de nuevo.
+- Las pruebas **nunca** llaman a la API real: usan un cliente falso (`CLIENTE_IA`).
+- **Sin verificar:** el nombre de modelo por defecto (`claude-haiku-5-5`, variable `MODELO_IA`) se tomó de la tabla de modelos de la documentación del SDK pero **no se probó contra la API real** (no hay clave en desarrollo). Verificarlo con una clave real antes de la defensa.
 
 ### 7.3 Pendientes menores
 
@@ -304,4 +327,4 @@ git format-patch origin/team/entregable2
 - **Comentarios que explican el porqué**, no el qué. `# suma 1 al contador` no aporta; `# sin esto, dos ventas simultáneas venden el mismo stock` sí.
 - Los mensajes de error que ve el usuario son **concretos y accionables**: "Stock insuficiente de PRD-004: hay 8.00 y se piden 999", no "Error de validación".
 - Los commits se escriben en español, con prefijo tipo `feat(modulo):`, `fix(...)`, `docs:`, `test(...)`.
-- Cada cambio de comportamiento se verifica **ejecutándolo**, no suponiendo que anda. Las tres suites de prueba existen por eso.
+- Cada cambio de comportamiento se verifica **ejecutándolo**, no suponiendo que anda. Las cinco suites de prueba existen por eso.
