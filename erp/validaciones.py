@@ -75,6 +75,16 @@ def validar_producto(formulario) -> tuple[dict, dict[str, str]]:
     if stock_minimo is not None and stock_minimo < 0:
         errores["stock_minimo"] = "El stock mínimo no puede ser negativo"
 
+    # Demora del proveedor en días (la usa la sugerencia de reposición). Si el
+    # campo ni viene en el formulario se asume el valor por defecto de la base (7).
+    demora = 7
+    if "demora_reposicion_dias" in formulario:
+        texto_demora = (formulario.get("demora_reposicion_dias") or "").strip()
+        if not texto_demora.isdigit() or int(texto_demora) < 1 or int(texto_demora) > 365:
+            errores["demora_reposicion_dias"] = "Ingresá una cantidad entera de días entre 1 y 365"
+        else:
+            demora = int(texto_demora)
+
     datos = {
         "codigo": codigo,
         "nombre": nombre,
@@ -83,6 +93,7 @@ def validar_producto(formulario) -> tuple[dict, dict[str, str]]:
         "precio": precio,
         "stock": stock,
         "stock_minimo": stock_minimo,
+        "demora_reposicion_dias": demora,
     }
 
     return datos, errores
@@ -129,6 +140,49 @@ def validar_cliente(formulario) -> tuple[dict, dict[str, str]]:
     datos = {
         "razon_social": razon_social,
         "documento": documento or None,
+        "email": email or None,
+        "telefono": telefono or None,
+        "direccion": direccion or None,
+    }
+
+    return datos, errores
+
+
+def validar_proveedor(formulario) -> tuple[dict, dict[str, str]]:
+    """Valida el formulario de proveedor (espejo de `validar_cliente`).
+
+    El CUIT es opcional, pero si viene tiene que ser plausible. Que no se
+    repita lo controla la vista, porque requiere consultar la base.
+    """
+    errores: dict[str, str] = {}
+
+    razon_social = (formulario.get("razon_social") or "").strip()
+    cuit = (formulario.get("cuit") or "").strip()
+    email = (formulario.get("email") or "").strip()
+    telefono = (formulario.get("telefono") or "").strip()
+    direccion = (formulario.get("direccion") or "").strip()
+
+    if len(razon_social) < 2:
+        errores["razon_social"] = "Debe tener al menos 2 caracteres"
+    elif len(razon_social) > RAZON_SOCIAL_MAX:
+        errores["razon_social"] = f"No puede superar los {RAZON_SOCIAL_MAX} caracteres"
+
+    if cuit:
+        if len(cuit) > DOCUMENTO_MAX:
+            errores["cuit"] = f"No puede superar los {DOCUMENTO_MAX} caracteres"
+        elif not all(caracter.isdigit() or caracter == "-" for caracter in cuit):
+            errores["cuit"] = "Solo números y guiones (ej: 30-71234567-8)"
+
+    if email:
+        if len(email) > EMAIL_MAX:
+            errores["email"] = f"No puede superar los {EMAIL_MAX} caracteres"
+        elif "@" not in email or "." not in email.split("@")[-1]:
+            errores["email"] = "No parece una dirección de correo válida"
+
+    datos = {
+        "razon_social": razon_social,
+        # Vacío se guarda como NULL, no como "": dos "" chocarían con el UNIQUE.
+        "cuit": cuit or None,
         "email": email or None,
         "telefono": telefono or None,
         "direccion": direccion or None,

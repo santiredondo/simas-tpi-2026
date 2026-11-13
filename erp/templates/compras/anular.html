@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block titulo %}Anular compra · ERP grupo21{% endblock %}
+
+{% block contenido %}
+  <nav class="miga">
+    <a href="{{ url_for('compras.detalle', id_compra=compra.id) }}">Compra #{{ compra.id }}</a> / Anular
+  </nav>
+
+  <div class="confirmacion">
+    <h1>¿Anular la compra #{{ compra.id }}?</h1>
+
+    <p class="producto-resumen">
+      <strong>{{ compra.proveedor.razon_social }}</strong><br>
+      <span class="sutil">
+        {{ compra.lineas|length }} renglón{{ 'es' if compra.lineas|length != 1 }} ·
+        Total {{ compra.total|pesos }}
+      </span>
+    </p>
+
+    <p class="sutil">
+      El stock de cada producto <strong>se resta</strong> y queda registrado el
+      movimiento inverso. La compra no se borra: pasa a estado ANULADA y se
+      conserva en el historial.
+    </p>
+    <p class="sutil">
+      Si parte de la mercadería ya se vendió, el stock no alcanza y la anulación
+      se rechaza completa. El <strong>costo</strong> de los productos no se
+      recalcula al anular.
+    </p>
+
+    <form method="post" class="acciones-form">
+      {{ campo_csrf() }}
+      <button class="boton boton--peligro" type="submit">Sí, anular la compra</button>
+      <a class="cancelar" href="{{ url_for('compras.detalle', id_compra=compra.id) }}">Cancelar</a>
+    </form>
+  </div>
+{% endblock %}

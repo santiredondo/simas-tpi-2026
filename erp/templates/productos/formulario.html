@@ -62,6 +62,11 @@
       {{ campo("stock_minimo", "Stock mínimo *", tipo="number", extra='step="0.01" min="0" required') }}
     </div>
 
+    <div class="fila">
+      {{ campo("demora_reposicion_dias", "Demora de reposición (días) *", tipo="number", extra='step="1" min="1" max="365" required') }}
+    </div>
+    <p class="sutil">Días que tarda el proveedor en entregar. Se usa en la sugerencia de reposición.</p>
+
     <div class="acciones-form">
       <button class="boton boton--primario" type="submit">{{ etiqueta_boton }}</button>
       <a class="cancelar" href="{{ url_for('productos.listar') }}">Cancelar</a>
@@ -70,7 +75,7 @@
 
   {% if producto %}
     <p class="sutil pie-dato">
-      Última modificación: {{ producto.actualizado_en.strftime('%d/%m/%Y %H:%M') }}
+      Última modificación: {{ producto.actualizado_en|hora_local }}
     </p>
   {% endif %}
 {% endblock %}

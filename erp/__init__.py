@@ -22,12 +22,25 @@ def crear_app(config=Config) -> Flask:
     # Los modelos se importan acá para que SQLAlchemy los registre antes de
     # crear las tablas.
     from erp import modelos  # noqa: F401
-    from erp.vistas import auth, clientes, productos, usuarios, ventas
+    from erp.modelos import a_hora_local
+    from erp.vistas import (
+        auth,
+        clientes,
+        compras,
+        productos,
+        proveedores,
+        usuarios,
+        ventas,
+    )
 
     app.register_blueprint(auth.bp)
     app.register_blueprint(productos.bp)
     app.register_blueprint(clientes.bp)
     app.register_blueprint(ventas.bp)
+    # Compras y proveedores: cada blueprint se protege solo con su propio
+    # before_request por rol (COMPRADOR / ADMINISTRADOR), ver seguridad.rol_requerido.
+    app.register_blueprint(proveedores.bp)
+    app.register_blueprint(compras.bp)
     app.register_blueprint(usuarios.bp)
 
     from erp.seguridad import cargar_usuario_actual, token_csrf, validar_csrf
@@ -88,6 +101,10 @@ def crear_app(config=Config) -> Flask:
         entero, _, decimales = f"{Decimal(valor):.2f}".partition(".")
         miles = f"{int(entero):,}".replace(",", ".")
         return f"${miles},{decimales}"
+
+    # La conversión vive en modelos.a_hora_local: una sola implementación para
+    # plantillas y mensajes flash.
+    app.add_template_filter(a_hora_local, "hora_local")
 
     @app.template_filter("cantidad")
     def formato_cantidad(valor: Decimal | float | None) -> str:

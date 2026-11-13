@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block titulo %}Compra #{{ compra.id }} · ERP grupo21{% endblock %}
+
+{% block contenido %}
+  <nav class="miga">
+    <a href="{{ url_for('compras.listar') }}">Compras</a> / Compra #{{ compra.id }}
+  </nav>
+
+  <div class="encabezado">
+    <div>
+      <h1>
+        Compra #{{ compra.id }}
+        {% if compra.estado == 'CONFIRMADA' %}
+          <span class="etiqueta etiqueta--verde">Confirmada</span>
+        {% elif compra.estado == 'BORRADOR' %}
+          <span class="etiqueta etiqueta--ambar">Borrador</span>
+        {% else %}
+          <span class="etiqueta etiqueta--gris">Anulada</span>
+        {% endif %}
+      </h1>
+      <p class="sutil">
+        {{ compra.proveedor.razon_social }}
+        {% if compra.proveedor.cuit %} · {{ compra.proveedor.cuit }}{% endif %}
+        · {{ compra.fecha|hora_local }}
+      </p>
+      {% if compra.observaciones %}
+        <p class="sutil">{{ compra.observaciones }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ---------- Agregar productos: solo mientras es borrador ---------- #}
+  {% if compra.editable %}
+    <form class="filtros" method="post" action="{{ url_for('compras.agregar', id_compra=compra.id) }}">
+      {{ campo_csrf() }}
+      <select name="producto_id" id="producto_id" required>
+        <option value="">Elegí un producto...</option>
+        {% for producto in productos %}
+          {# data-costo precarga el costo actual del producto (si ya tiene uno) #}
+          <option value="{{ producto.id }}"
+                  data-costo="{{ producto.costo if producto.costo is not none else '' }}">
+            {{ producto.codigo }} — {{ producto.nombre }}
+            ({{ producto.stock|cantidad }} en stock · costo {{ producto.costo|pesos }})
+          </option>
+        {% endfor %}
+      </select>
+      <input type="number" name="cantidad" value="1" step="0.01" min="0.01"
+             style="max-width:120px" title="Cantidad" required>
+      <input type="number" name="costo_unitario" id="costo_unitario" step="0.01" min="0.01"
+             placeholder="Costo unit." style="max-width:140px" title="Costo unitario" required>
+      <button class="boton boton--primario" type="submit">Agregar</button>
+    </form>
+    <script>
+      // Al elegir un producto con costo conocido, se propone ese costo; la
+      // persona lo corrige si el proveedor cotizó otro precio.
+      document.getElementById("producto_id").addEventListener("change", function () {
+        var costo = this.options[this.selectedIndex].dataset.costo;
+        if (costo) { document.getElementById("costo_unitario").value = costo; }
+      });
+    </script>
+  {% endif %}
+
+  {# ---------- Renglones ---------- #}
+  {% if not compra.lineas %}
+    <p class="vacio">La compra no tiene renglones todavía.</p>
+  {% else %}
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Producto</th>
+            <th class="der">Cantidad</th>
+            <th class="der">Costo unit.</th>
+            <th class="der">Subtotal</th>
+            {% if compra.editable %}<th class="der"></th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for linea in compra.lineas %}
+            <tr>
+              <td class="mono">{{ linea.producto.codigo }}</td>
+              <td>{{ linea.producto.nombre }}</td>
+              <td class="der num">{{ linea.cantidad|cantidad }}</td>
+              <td class="der num">{{ linea.costo_unitario|pesos }}</td>
+              <td class="der num">{{ linea.subtotal|pesos }}</td>
+              {% if compra.editable %}
+                <td class="der acciones">
+                  <form method="post"
+                        action="{{ url_for('compras.quitar', id_compra=compra.id, id_linea=linea.id) }}">
+                    {{ campo_csrf() }}
+                    <button class="enlace" type="submit">Quitar</button>
+                  </form>
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="der"><strong>Total</strong></td>
+            <td class="der num"><strong>{{ compra.total|pesos }}</strong></td>
+            {% if compra.editable %}<td></td>{% endif %}
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  {% endif %}
+
+  {# ---------- Acciones según el estado ---------- #}
+  <div class="acciones-form" style="margin-top:1.25rem">
+    {% if compra.estado == 'BORRADOR' %}
+      <form method="post" action="{{ url_for('compras.confirmar', id_compra=compra.id) }}">
+        {{ campo_csrf() }}
+        <button class="boton boton--primario" type="submit"
+                {{ 'disabled' if not compra.lineas }}>
+          Confirmar compra
+        </button>
+      </form>
+      <span class="sutil">Al confirmar se suma el stock, se actualiza el costo y la compra ya no se puede editar.</span>
+    {% elif compra.estado == 'CONFIRMADA' %}
+      <a class="boton boton--peligro" href="{{ url_for('compras.anular', id_compra=compra.id) }}">
+        Anular compra
+      </a>
+      <span class="sutil">
+        Confirmada el {{ compra.confirmada_en|hora_local }}
+      </span>
+    {% else %}
+      <span class="sutil">
+        Anulada el {{ compra.anulada_en|hora_local }} — el stock fue restado.
+      </span>
+    {% endif %}
+  </div>
+
+  {# ---------- Trazabilidad del stock ---------- #}
+  {% if movimientos %}
+    <h2 style="margin-top:2rem;font-size:1.1rem">Movimientos de stock</h2>
+    <p class="sutil">Cada unidad que entró o salió por esta compra, con el stock que quedó.</p>
+    <div class="tabla-scroll" style="margin-top:0.75rem">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Producto</th>
+            <th>Tipo</th>
+            <th>Origen</th>
+            <th class="der">Cantidad</th>
+            <th class="der">Stock resultante</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for movimiento in movimientos %}
+            <tr>
+              <td>{{ movimiento.fecha|hora_local }}</td>
+              <td class="mono">{{ movimiento.producto.codigo }}</td>
+              <td>
+                {% if movimiento.tipo == 'EGRESO' %}
+                  <span class="etiqueta etiqueta--ambar">Egreso</span>
+                {% else %}
+                  <span class="etiqueta etiqueta--verde">Ingreso</span>
+                {% endif %}
+              </td>
+              <td class="sutil">{{ movimiento.origen|lower }}</td>
+              <td class="der num">{{ movimiento.cantidad|cantidad }}</td>
+              <td class="der num">{{ movimiento.stock_resultante|cantidad }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

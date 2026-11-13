@@ -73,7 +73,12 @@ def crear():
             titulo="Nuevo producto",
             etiqueta_boton="Crear producto",
             producto=None,
-            valores={"unidad": "UNIDAD", "stock": "0", "stock_minimo": "0"},
+            valores={
+                "unidad": "UNIDAD",
+                "stock": "0",
+                "stock_minimo": "0",
+                "demora_reposicion_dias": "7",
+            },
             errores={},
             unidades=UNIDADES,
         )
@@ -128,6 +133,7 @@ def editar(id_producto: int):
                 "precio": producto.precio,
                 "stock": producto.stock,
                 "stock_minimo": producto.stock_minimo,
+                "demora_reposicion_dias": producto.demora_reposicion_dias,
             },
             errores={},
             unidades=UNIDADES,

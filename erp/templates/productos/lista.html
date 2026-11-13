@@ -40,6 +40,7 @@
             <th>Código</th>
             <th>Nombre</th>
             <th class="der">Precio</th>
+            <th class="der">Costo</th>
             <th class="der">Stock</th>
             <th>Estado</th>
             <th class="der">Acciones</th>
@@ -56,6 +57,8 @@
                 {% endif %}
               </td>
               <td class="der num">{{ producto.precio|pesos }}</td>
+              {# Sin costo hasta la primera compra: el filtro muestra "-" ante None #}
+              <td class="der num">{{ producto.costo|pesos }}</td>
               <td class="der num">
                 {{ producto.stock|cantidad }} {{ producto.unidad|lower }}
               </td>

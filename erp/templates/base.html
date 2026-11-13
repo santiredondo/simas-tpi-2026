@@ -13,6 +13,11 @@
       <a href="{{ url_for('productos.listar') }}">Productos</a>
       <a href="{{ url_for('clientes.listar') }}">Clientes</a>
       <a href="{{ url_for('ventas.listar') }}">Ventas</a>
+      {# Ocultar el link es solo comodidad: el acceso lo controla el servidor. #}
+      {% if g.usuario and g.usuario.rol.nombre in ('COMPRADOR', 'ADMINISTRADOR') %}
+        <a href="{{ url_for('proveedores.listar') }}">Proveedores</a>
+        <a href="{{ url_for('compras.listar') }}">Compras</a>
+      {% endif %}
       {% if g.usuario and g.usuario.rol.nombre == 'ADMINISTRADOR' %}
         <a href="{{ url_for('usuarios.listar') }}">Usuarios</a>
         <a href="{{ url_for('usuarios.solicitudes') }}">Solicitudes</a>

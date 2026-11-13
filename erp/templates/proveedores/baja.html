@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block titulo %}Dar de baja · ERP grupo21{% endblock %}
+
+{% block contenido %}
+  <nav class="miga">
+    <a href="{{ url_for('proveedores.listar') }}">Proveedores</a> / Dar de baja
+  </nav>
+
+  <div class="confirmacion">
+    <h1>¿Dar de baja este proveedor?</h1>
+
+    <p class="producto-resumen">
+      <strong>{{ proveedor.razon_social }}</strong><br>
+      <span class="sutil">
+        {{ proveedor.cuit or 'Sin CUIT cargado' }}
+        {% if proveedor.email %} · {{ proveedor.email }}{% endif %}
+      </span>
+    </p>
+
+    <p class="sutil">
+      El proveedor deja de aparecer en el listado y no se le podrán registrar
+      nuevas compras. <strong>No se borra</strong>: sus compras históricas se
+      conservan y se puede reactivar cuando quieras.
+    </p>
+
+    <form method="post" class="acciones-form">
+      {{ campo_csrf() }}
+      <button class="boton boton--peligro" type="submit">Sí, dar de baja</button>
+      <a class="cancelar" href="{{ url_for('proveedores.listar') }}">Cancelar</a>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block titulo %}Proveedores · ERP grupo21{% endblock %}
+
+{% block contenido %}
+  <div class="encabezado">
+    <div>
+      <h1>Proveedores</h1>
+      <p class="sutil">
+        {{ proveedores|length }} proveedor{{ '' if proveedores|length == 1 else 'es' }}
+        {{ 'en total (incluye dados de baja)' if ver == 'todos' else 'activos' }}
+      </p>
+    </div>
+    <a class="boton boton--primario" href="{{ url_for('proveedores.crear') }}">+ Nuevo proveedor</a>
+  </div>
+
+  <form class="filtros" method="get" action="{{ url_for('proveedores.listar') }}">
+    <input type="search" name="q" value="{{ texto }}" placeholder="Buscar por razón social, CUIT o email...">
+    <select name="ver">
+      <option value="activos" {{ 'selected' if ver != 'todos' }}>Solo activos</option>
+      <option value="todos" {{ 'selected' if ver == 'todos' }}>Todos</option>
+    </select>
+    <button class="boton" type="submit">Buscar</button>
+  </form>
+
+  {% if not proveedores %}
+    <p class="vacio">
+      {% if texto %}
+        No hay proveedores que coincidan con "{{ texto }}".
+      {% else %}
+        Todavía no hay proveedores cargados.
+      {% endif %}
+    </p>
+  {% else %}
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Razón social</th>
+            <th>CUIT</th>
+            <th>Contacto</th>
+            <th>Estado</th>
+            <th class="der">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for proveedor in proveedores %}
+            <tr class="{{ '' if proveedor.activo else 'inactivo' }}">
+              <td>
+                <strong>{{ proveedor.razon_social }}</strong>
+                {% if proveedor.direccion %}
+                  <span class="sutil bloque">{{ proveedor.direccion }}</span>
+                {% endif %}
+              </td>
+              <td class="mono">{{ proveedor.cuit or '—' }}</td>
+              <td>
+                {{ proveedor.email or '—' }}
+                {% if proveedor.telefono %}
+                  <span class="sutil bloque">{{ proveedor.telefono }}</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if proveedor.activo %}
+                  <span class="etiqueta etiqueta--verde">Activo</span>
+                {% else %}
+                  <span class="etiqueta etiqueta--gris">Dado de baja</span>
+                {% endif %}
+              </td>
+              <td class="der acciones">
+                {% if proveedor.activo %}
+                  <a href="{{ url_for('proveedores.editar', id_proveedor=proveedor.id) }}">Editar</a>
+                  <a class="peligro" href="{{ url_for('proveedores.baja', id_proveedor=proveedor.id) }}">Dar de baja</a>
+                {% else %}
+                  <form method="post" action="{{ url_for('proveedores.reactivar', id_proveedor=proveedor.id) }}">
+                    {{ campo_csrf() }}
+                    <button class="enlace" type="submit">Reactivar</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

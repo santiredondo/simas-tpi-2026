@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block titulo %}Compras · ERP grupo21{% endblock %}
+
+{% block contenido %}
+  <div class="encabezado">
+    <div>
+      <h1>Compras</h1>
+      <p class="sutil">{{ compras|length }} compra{{ '' if compras|length == 1 else 's' }}</p>
+    </div>
+    <a class="boton boton--primario" href="{{ url_for('compras.nueva') }}">+ Nueva compra</a>
+  </div>
+
+  <form class="filtros" method="get" action="{{ url_for('compras.listar') }}">
+    <select name="estado">
+      <option value="" {{ 'selected' if not estado }}>Todos los estados</option>
+      <option value="BORRADOR" {{ 'selected' if estado == 'BORRADOR' }}>Borradores</option>
+      <option value="CONFIRMADA" {{ 'selected' if estado == 'CONFIRMADA' }}>Confirmadas</option>
+      <option value="ANULADA" {{ 'selected' if estado == 'ANULADA' }}>Anuladas</option>
+    </select>
+    <button class="boton" type="submit">Filtrar</button>
+  </form>
+
+  {% if not compras %}
+    <p class="vacio">Todavía no hay compras registradas.</p>
+  {% else %}
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fecha</th>
+            <th>Proveedor</th>
+            <th class="der">Renglones</th>
+            <th class="der">Total</th>
+            <th>Estado</th>
+            <th class="der">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for compra in compras %}
+            <tr class="{{ 'inactivo' if compra.estado == 'ANULADA' }}">
+              <td class="mono">#{{ compra.id }}</td>
+              <td>{{ compra.fecha|hora_local }}</td>
+              <td>{{ compra.proveedor.razon_social }}</td>
+              <td class="der num">{{ compra.lineas|length }}</td>
+              <td class="der num">{{ compra.total|pesos }}</td>
+              <td>
+                {% if compra.estado == 'CONFIRMADA' %}
+                  <span class="etiqueta etiqueta--verde">Confirmada</span>
+                {% elif compra.estado == 'BORRADOR' %}
+                  <span class="etiqueta etiqueta--ambar">Borrador</span>
+                {% else %}
+                  <span class="etiqueta etiqueta--gris">Anulada</span>
+                {% endif %}
+              </td>
+              <td class="der acciones">
+                <a href="{{ url_for('compras.detalle', id_compra=compra.id) }}">Ver</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}
