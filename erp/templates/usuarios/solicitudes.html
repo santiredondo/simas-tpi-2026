@@ -34,7 +34,7 @@
             <tr>
               <td class="mono">{{ solicitud.email }}</td>
               <td>{{ solicitud.usuario.nombre if solicitud.usuario else '—' }}</td>
-              <td class="sutil">{{ solicitud.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+              <td class="sutil">{{ solicitud.fecha|hora_local }}</td>
               <td class="der">
                 <form method="post"
                       action="{{ url_for('usuarios.resolver_solicitud', id_solicitud=solicitud.id) }}">
@@ -67,8 +67,8 @@
           {% for solicitud in atendidas %}
             <tr>
               <td class="mono">{{ solicitud.email }}</td>
-              <td class="sutil">{{ solicitud.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
-              <td class="sutil">{{ solicitud.atendida_en.strftime('%d/%m/%Y %H:%M') }}</td>
+              <td class="sutil">{{ solicitud.fecha|hora_local }}</td>
+              <td class="sutil">{{ solicitud.atendida_en|hora_local }}</td>
               <td class="sutil">{{ solicitud.atendida_por.nombre if solicitud.atendida_por else '—' }}</td>
             </tr>
           {% endfor %}

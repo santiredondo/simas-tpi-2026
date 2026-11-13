@@ -55,7 +55,7 @@
                 <span class="etiqueta etiqueta--azul">{{ usuario.rol.nombre|capitalize }}</span>
               </td>
               <td class="sutil">
-                {{ usuario.ultimo_acceso.strftime('%d/%m/%Y %H:%M') if usuario.ultimo_acceso else 'Nunca ingresó' }}
+                {{ usuario.ultimo_acceso|hora_local if usuario.ultimo_acceso else 'Nunca ingresó' }}
               </td>
               <td>
                 {% if usuario.activo %}

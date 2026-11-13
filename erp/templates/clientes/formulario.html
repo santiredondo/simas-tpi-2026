@@ -48,7 +48,7 @@
 
   {% if cliente %}
     <p class="sutil pie-dato">
-      Última modificación: {{ cliente.actualizado_en.strftime('%d/%m/%Y %H:%M') }}
+      Última modificación: {{ cliente.actualizado_en|hora_local }}
     </p>
   {% endif %}
 {% endblock %}

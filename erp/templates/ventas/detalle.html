@@ -22,7 +22,7 @@
       <p class="sutil">
         {{ venta.cliente.razon_social }}
         {% if venta.cliente.documento %} · {{ venta.cliente.documento }}{% endif %}
-        · {{ venta.fecha.strftime('%d/%m/%Y %H:%M') }}
+        · {{ venta.fecha|hora_local }}
       </p>
       {% if venta.observaciones %}
         <p class="sutil">{{ venta.observaciones }}</p>
@@ -112,11 +112,11 @@
         Anular venta
       </a>
       <span class="sutil">
-        Confirmada el {{ venta.confirmada_en.strftime('%d/%m/%Y %H:%M') }}
+        Confirmada el {{ venta.confirmada_en|hora_local }}
       </span>
     {% else %}
       <span class="sutil">
-        Anulada el {{ venta.anulada_en.strftime('%d/%m/%Y %H:%M') }} — el stock fue devuelto.
+        Anulada el {{ venta.anulada_en|hora_local }} — el stock fue devuelto.
       </span>
     {% endif %}
   </div>
@@ -140,7 +140,7 @@
         <tbody>
           {% for movimiento in movimientos %}
             <tr>
-              <td>{{ movimiento.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+              <td>{{ movimiento.fecha|hora_local }}</td>
               <td class="mono">{{ movimiento.producto.codigo }}</td>
               <td>
                 {% if movimiento.tipo == 'EGRESO' %}

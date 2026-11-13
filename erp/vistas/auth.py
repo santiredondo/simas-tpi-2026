@@ -4,7 +4,7 @@ from flask import Blueprint, flash, g, redirect, render_template, request, url_f
 from sqlalchemy import select
 
 from erp.extensiones import db
-from erp.modelos import SolicitudRestablecimiento, Usuario, ahora
+from erp.modelos import SolicitudRestablecimiento, Usuario, a_hora_local, ahora
 from erp.seguridad import (
     MINUTOS_DE_BLOQUEO,
     cerrar_sesion,
@@ -100,7 +100,7 @@ def login():
     # ingreso que no hizo: es la defensa más barata que existe.
     if acceso_anterior is not None:
         flash(
-            f"Tu acceso anterior fue el {acceso_anterior.strftime('%d/%m/%Y a las %H:%M')}.",
+            f"Tu acceso anterior fue el {a_hora_local(acceso_anterior, '%d/%m/%Y a las %H:%M')}.",
             "info",
         )
 

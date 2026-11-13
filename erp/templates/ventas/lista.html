@@ -41,7 +41,7 @@
           {% for venta in ventas %}
             <tr class="{{ 'inactivo' if venta.estado == 'ANULADA' }}">
               <td class="mono">#{{ venta.id }}</td>
-              <td>{{ venta.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+              <td>{{ venta.fecha|hora_local }}</td>
               <td>{{ venta.cliente.razon_social }}</td>
               <td class="der num">{{ venta.lineas|length }}</td>
               <td class="der num">{{ venta.total|pesos }}</td>

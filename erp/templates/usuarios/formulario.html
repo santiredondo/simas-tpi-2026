@@ -75,8 +75,8 @@
 
   {% if usuario %}
     <p class="sutil pie-dato">
-      Alta: {{ usuario.fecha_alta.strftime('%d/%m/%Y') }} ·
-      Último acceso: {{ usuario.ultimo_acceso.strftime('%d/%m/%Y %H:%M') if usuario.ultimo_acceso else 'nunca' }}
+      Alta: {{ usuario.fecha_alta|hora_local('%d/%m/%Y') }} ·
+      Último acceso: {{ usuario.ultimo_acceso|hora_local if usuario.ultimo_acceso else 'nunca' }}
     </p>
   {% endif %}
 {% endblock %}
