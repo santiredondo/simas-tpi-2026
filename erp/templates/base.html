@@ -17,6 +17,7 @@
       {% if g.usuario and g.usuario.rol.nombre in ('COMPRADOR', 'ADMINISTRADOR') %}
         <a href="{{ url_for('proveedores.listar') }}">Proveedores</a>
         <a href="{{ url_for('compras.listar') }}">Compras</a>
+        <a href="{{ url_for('reposicion.listar') }}">Reposición</a>
       {% endif %}
       {% if g.usuario and g.usuario.rol.nombre == 'ADMINISTRADOR' %}
         <a href="{{ url_for('usuarios.listar') }}">Usuarios</a>

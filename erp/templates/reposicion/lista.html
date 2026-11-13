@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block titulo %}Reposición · ERP grupo21{% endblock %}
+
+{% block contenido %}
+  <div class="encabezado">
+    <div>
+      <h1>Sugerencias de reposición</h1>
+      <p class="sutil">
+        Ordenadas por días hasta quedarse sin stock. Son sugerencias: el sistema no compra
+        nada ni modifica el stock hasta que vos aceptes y confirmes la compra.
+      </p>
+    </div>
+    <form method="post" action="{{ url_for('reposicion.recalcular_ahora') }}">
+      {{ campo_csrf() }}
+      <button class="boton boton--primario" type="submit">Recalcular</button>
+    </form>
+  </div>
+
+  {% if not sugerencias %}
+    <p class="vacio">
+      No hay sugerencias. Apretá «Recalcular» para analizar las ventas de los últimos días.
+    </p>
+  {% else %}
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th class="der">Stock</th>
+            <th class="der">Punto de reposición</th>
+            <th class="der">Días hasta quiebre</th>
+            <th class="der">Cantidad sugerida</th>
+            <th>Explicación</th>
+            <th>Estado</th>
+            <th class="der">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sugerencias %}
+            <tr>
+              <td>
+                <span class="mono">{{ s.producto.codigo }}</span><br>{{ s.producto.nombre }}
+                <br><span class="sutil">Calculada {{ s.fecha_calculo|hora_local }}</span>
+              </td>
+              <td class="der num">{{ s.stock_al_calcular }}</td>
+              <td class="der num">{{ s.punto_reposicion }}</td>
+              <td class="der num">{{ s.dias_hasta_quiebre }}</td>
+              <td class="der num"><strong>{{ s.cantidad_sugerida }}</strong></td>
+              <td>
+                {{ s.explicacion }}
+                <br><span class="sutil">
+                  {{ 'Redactada por IA' if s.origen_explicacion == 'LLM' else 'Texto automático' }}
+                </span>
+              </td>
+              <td>
+                {% if s.aceptada is none %}
+                  <span class="etiqueta etiqueta--ambar">Pendiente</span>
+                {% elif s.aceptada %}
+                  <span class="etiqueta etiqueta--verde">Aceptada</span>
+                  {% if s.compra_id %}
+                    <br><a href="{{ url_for('compras.detalle', id_compra=s.compra_id) }}">Compra #{{ s.compra_id }}</a>
+                  {% endif %}
+                  <br><span class="sutil">{{ s.resuelta_en|hora_local }}</span>
+                {% else %}
+                  <span class="etiqueta etiqueta--gris">Rechazada</span>
+                  <br><span class="sutil">{{ s.resuelta_en|hora_local }}</span>
+                {% endif %}
+              </td>
+              <td class="der acciones">
+                {% if s.aceptada is none %}
+                  <a href="{{ url_for('reposicion.aceptar', id_sugerencia=s.id) }}">Aceptar</a>
+                  <form method="post" style="display:inline"
+                        action="{{ url_for('reposicion.rechazar', id_sugerencia=s.id) }}">
+                    {{ campo_csrf() }}
+                    <button class="enlace" type="submit">Rechazar</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

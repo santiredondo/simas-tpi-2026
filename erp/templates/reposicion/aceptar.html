@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block titulo %}Aceptar sugerencia · ERP grupo21{% endblock %}
+
+{% block contenido %}
+  <nav class="miga">
+    <a href="{{ url_for('reposicion.listar') }}">Reposición</a> / Aceptar sugerencia #{{ sugerencia.id }}
+  </nav>
+
+  <h1>Aceptar sugerencia</h1>
+  <p>
+    <strong>{{ sugerencia.producto.codigo }} — {{ sugerencia.producto.nombre }}</strong>:
+    comprar <strong>{{ sugerencia.cantidad_sugerida }}</strong>
+    {{ sugerencia.producto.unidad|lower }}.
+  </p>
+  <p class="sutil">{{ sugerencia.explicacion }}</p>
+  <p class="sutil">
+    Se va a crear una compra en <strong>BORRADOR</strong> con esa cantidad. No cambia el stock:
+    eso ocurre recién cuando revises la compra y la confirmes en Compras.
+  </p>
+
+  <form class="formulario" method="post">
+    {{ campo_csrf() }}
+    <div class="campo">
+      <label for="proveedor_id">Proveedor *</label>
+      <select id="proveedor_id" name="proveedor_id" required
+              class="{{ 'con-error' if errores.get('proveedor_id') }}">
+        <option value="">Elegí un proveedor...</option>
+        {% for proveedor in proveedores %}
+          <option value="{{ proveedor.id }}"
+                  {{ 'selected' if request.form.get('proveedor_id') == proveedor.id|string }}>
+            {{ proveedor.razon_social }}{% if proveedor.cuit %} — {{ proveedor.cuit }}{% endif %}
+          </option>
+        {% endfor %}
+      </select>
+      {% if errores.get('proveedor_id') %}
+        <p class="error">⚠ {{ errores['proveedor_id'] }}</p>
+      {% endif %}
+    </div>
+
+    <div class="campo">
+      <label for="costo">Costo unitario</label>
+      <input type="text" id="costo" name="costo" inputmode="decimal"
+             value="{{ request.form.get('costo', '') }}"
+             placeholder="{{ sugerencia.producto.costo if sugerencia.producto.costo else 'Obligatorio: el producto no tiene costo' }}"
+             class="{{ 'con-error' if errores.get('costo') }}">
+      <p class="sutil">
+        {% if sugerencia.producto.costo %}
+          Si lo dejás vacío se usa el costo actual del producto ({{ sugerencia.producto.costo }}).
+        {% else %}
+          El producto todavía no tiene costo registrado: indicalo acá.
+        {% endif %}
+      </p>
+      {% if errores.get('costo') %}
+        <p class="error">⚠ {{ errores['costo'] }}</p>
+      {% endif %}
+    </div>
+
+    <div class="acciones-form">
+      <button class="boton boton--primario" type="submit">Crear compra en borrador</button>
+      <a class="cancelar" href="{{ url_for('reposicion.listar') }}">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}
