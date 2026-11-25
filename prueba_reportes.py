@@ -1,9 +1,12 @@
 """Pruebas de los reportes (ventas por mes, valor del stock) y sus permisos.
 
 Usa un período de 2020 donde no hay datos reales y mide DIFERENCIAS en el valor
-del stock, así que no depende de lo que haya cargado. Al terminar BORRA lo que
-creó (ventas, movimientos, productos y cliente de prueba): la base queda como
-estaba.
+del stock, así que no depende de lo que haya cargado.
+
+Limpieza (igual que las otras suites): no borra nada. Las ventas confirmadas se
+ANULAN (devuelven el stock y dejan su rastro), y el producto y el cliente de
+prueba se DESACTIVAN. Las ventas de 2020 quedan anuladas, así que no alteran
+ningún reporte real.
 
 Uso:  python prueba_reportes.py
 """
@@ -13,7 +16,6 @@ import sys
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import delete
 
 from erp import crear_app
 from erp.extensiones import db
@@ -60,16 +62,20 @@ def vender(id_producto, id_cliente, cantidad, fecha_utc, anular=False):
 
 
 def limpiar(ids_ventas, ids_productos, id_cliente):
-    """Borra lo que creó la prueba. Orden: movimientos -> ventas -> productos -> cliente."""
+    """Anula las ventas confirmadas y desactiva producto y cliente. No borra filas."""
     db.session.rollback()
-    if ids_ventas:
-        db.session.execute(delete(MovimientoStock).where(MovimientoStock.venta_id.in_(ids_ventas)))
-        db.session.execute(delete(Venta).where(Venta.id.in_(ids_ventas)))  # renglones: CASCADE
-    if ids_productos:
-        db.session.execute(delete(MovimientoStock).where(MovimientoStock.producto_id.in_(ids_productos)))
-        db.session.execute(delete(Producto).where(Producto.id.in_(ids_productos)))
+    for id_venta in ids_ventas:
+        venta = db.session.get(Venta, id_venta)
+        if venta is not None and venta.estado == "CONFIRMADA":
+            anular_venta(venta)
+    for id_producto in ids_productos:
+        producto = db.session.get(Producto, id_producto)
+        if producto is not None:
+            producto.activo = False
     if id_cliente:
-        db.session.execute(delete(Cliente).where(Cliente.id == id_cliente))
+        cliente = db.session.get(Cliente, id_cliente)
+        if cliente is not None:
+            cliente.activo = False
     db.session.commit()
 
 
@@ -80,16 +86,17 @@ def main() -> None:
 
     try:
         with app.app_context():
-            # Restos de una corrida anterior interrumpida.
+            # Restos de una corrida anterior (o interrumpida): se anulan sus ventas
+            # y el producto viejo se renombra para liberar el código, que es único.
+            viejo_cliente = db.session.query(Cliente).filter_by(razon_social=CLIENTE).first()
+            if viejo_cliente:
+                restos = [v.id for v in db.session.query(Venta).filter_by(cliente_id=viejo_cliente.id)]
+                limpiar(restos, [], None)
             for codigo in (CODIGO_A, CODIGO_B):
-                viejo = db.session.query(Producto).filter_by(codigo=codigo).first()
-                if viejo:
-                    limpiar([], [viejo.id], None)
-            viejo = db.session.query(Cliente).filter_by(razon_social=CLIENTE).first()
-            if viejo:
-                for v in db.session.query(Venta).filter_by(cliente_id=viejo.id):
-                    limpiar([v.id], [], None)
-                limpiar([], [], viejo.id)
+                for viejo in db.session.query(Producto).filter_by(codigo=codigo).all():
+                    viejo.codigo = f"{codigo}-OLD-{viejo.id}"
+                    viejo.activo = False
+            db.session.commit()
 
             antes = valor_stock()
 
@@ -97,7 +104,8 @@ def main() -> None:
                          stock=D("100"), stock_minimo=D("5"), costo=D("100.00"))
             b = Producto(codigo=CODIGO_B, nombre="Prueba reportes sin costo", precio=D("1000.00"),
                          stock=D("5"), stock_minimo=D("1"), costo=None)
-            cliente = Cliente(razon_social=CLIENTE)
+            cliente = viejo_cliente or Cliente(razon_social=CLIENTE)
+            cliente.activo = True
             db.session.add_all([a, b, cliente])
             db.session.commit()
             ids_productos = [a.id, b.id]
@@ -185,7 +193,7 @@ def main() -> None:
         print("\n--- Limpieza ---")
         with app.app_context():
             limpiar(ids_ventas, ids_productos, id_cliente)
-        print("  Se borraron los datos de prueba: la base quedó como estaba.")
+        print("  Ventas anuladas y producto/cliente de prueba desactivados (no se borró nada).")
 
     print("\nLas 11 comprobaciones pasaron.\n")
 
