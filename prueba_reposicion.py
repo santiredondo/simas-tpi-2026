@@ -514,8 +514,19 @@ def main() -> None:
         db.session.get(Producto, id_producto).activo = False
         db.session.get(Cliente, id_cliente).activo = False
         db.session.get(Proveedor, id_proveedor).activo = False
-        # El borrador creado por la prueba se anula del mundo real dejándolo sin
-        # confirmar: no toca stock. Queda como BORRADOR de prueba (observación identificable).
+        # El borrador que creó «Aceptar» se borra: un BORRADOR nunca tocó stock ni
+        # movimientos, así que no deja rastro. Las sugerencias quedan (compra_id -> NULL).
+        for sug in db.session.scalars(
+            select(SugerenciaReposicion).where(SugerenciaReposicion.producto_id == id_producto)
+        ):
+            sug.compra_id = None
+        db.session.flush()
+        for compra in db.session.scalars(
+            select(Compra).where(
+                Compra.proveedor_id == id_proveedor, Compra.estado == "BORRADOR"
+            )
+        ):
+            db.session.delete(compra)
         db.session.commit()
     print("  Los datos de prueba quedaron desactivados.")
 
