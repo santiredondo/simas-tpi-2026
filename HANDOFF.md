@@ -31,6 +31,7 @@ Esa exigencia determinó casi todas las decisiones que siguen. Si vas a cambiar 
 | Caducidad de sesión | Terminado | 5 automatizadas |
 | Registro de compras y proveedores | Terminado | 28 automatizadas |
 | IA: sugerencia de reposición (híbrido: números en Python, texto opcional por LLM) | Terminado | 29 automatizadas |
+| Reportes (ventas por mes, valor del stock, métricas de productos) | Terminado | 11 automatizadas |
 | Publicación en internet | Pendiente | — |
 
 ### Entregas de la cátedra ya cumplidas
@@ -61,6 +62,7 @@ erp/
   modelos.py         los 13 modelos de datos
   validaciones.py    validación de formularios (devuelve datos limpios + errores por campo)
   servicios.py       reglas de negocio de ventas y compras: confirmar, anular, mover stock, costo
+  reportes.py        consultas de reportes (ventas por mes, valor del stock), solo lectura
   reposicion.py      cálculo de la sugerencia: funciones PURAS (sin Flask ni base)
   explicacion.py     texto de la sugerencia: plantilla o LLM opcional, con respaldo
   servicio_reposicion.py  lee ventas, guarda sugerencias, acepta/rechaza (decisión humana)
@@ -72,6 +74,7 @@ erp/
     proveedores.py   CRUD de proveedores (COMPRADOR y ADMINISTRADOR)
     compras.py       registro de compras (COMPRADOR y ADMINISTRADOR)
     reposicion.py    sugerencias de reposición (COMPRADOR y ADMINISTRADOR)
+    reportes.py      reportes: ventas por mes (ADMIN/VENDEDOR), valor del stock (ADMIN/COMPRADOR)
     usuarios.py      CRUD de usuarios (solo ADMINISTRADOR)
     auth.py          login, logout, recuperación y cambio de contraseña
   templates/         plantillas Jinja2
@@ -86,6 +89,7 @@ simular_historial.py 90 días de ventas simuladas para probar reposición (no du
 prueba_ventas.py     21 comprobaciones del flujo de ventas
 prueba_compras.py    28 comprobaciones de compras, costo y permisos
 prueba_reposicion.py 29 comprobaciones de cálculo, flujo, LLM falso y permisos
+prueba_reportes.py   11 comprobaciones de reportes y permisos (borra lo que crea)
 prueba_seguridad.py  13 comprobaciones de las defensas
 prueba_caducidad.py   5 comprobaciones de la caducidad de sesión
 ```
@@ -186,9 +190,10 @@ python prueba_seguridad.py    # 13 comprobaciones
 python prueba_caducidad.py    #  5 comprobaciones
 python prueba_compras.py      # 28 comprobaciones
 python prueba_reposicion.py   # 29 comprobaciones
+python prueba_reportes.py     # 11 comprobaciones
 ```
 
-Las cinco se pueden correr las veces que haga falta: crean sus propios datos y los dejan desactivados al terminar.
+Las seis se pueden correr las veces que haga falta: crean sus propios datos y los dejan desactivados al terminar.
 
 ---
 
@@ -292,9 +297,13 @@ Implementado con un enfoque **híbrido**. Diseño completo (fórmulas, por qué 
 - Las pruebas **nunca** llaman a la API real: usan un cliente falso (`CLIENTE_IA`).
 - **Sin verificar:** el nombre de modelo por defecto (`claude-haiku-5-5`, variable `MODELO_IA`) se tomó de la tabla de modelos de la documentación del SDK pero **no se probó contra la API real** (no hay clave en desarrollo). Verificarlo con una clave real antes de la defensa.
 
+### 7.2b Reportes — HECHO
+
+`erp/reportes.py` (solo lectura) + blueprint `reportes`. Ventas por mes: solo CONFIRMADAS, el mes se asigna **después** de `a_hora_local`, montos en Decimal, gráfico SVG sin JS. Valor del stock: stock × costo de productos activos; los que no tienen costo van aparte. Permisos por ruta: ventas → ADMINISTRADOR/VENDEDOR, stock → ADMINISTRADOR/COMPRADOR. Las 3 métricas de arriba del listado de productos salen de `metricas_productos()`. Sin margen, CSV ni cambios de esquema (a propósito). Guion de la defensa: `docs/guion-demo.md`.
+
 ### 7.3 Pendientes menores
 
-- Los **legajos** de los tres integrantes siguen sin completar en el `README.md`.
+- Los **legajos** de los tres integrantes siguen sin completar: están marcados **COMPLETAR** en el `README.md`. Hay que llenarlos antes de entregar.
 - Métricas en el listado de productos (total de ítems, stock acumulado, valorización del inventario). Otro grupo las tiene y lucen bien en la defensa.
 - Publicación en internet con autenticación por Google. La decisión de diseño ya está tomada y documentada en `docs/usuarios-y-autenticacion.md`, sección 10: Google diría *quién es* la persona, pero el rol seguiría saliendo de nuestra base.
 
@@ -327,4 +336,4 @@ git format-patch origin/team/entregable2
 - **Comentarios que explican el porqué**, no el qué. `# suma 1 al contador` no aporta; `# sin esto, dos ventas simultáneas venden el mismo stock` sí.
 - Los mensajes de error que ve el usuario son **concretos y accionables**: "Stock insuficiente de PRD-004: hay 8.00 y se piden 999", no "Error de validación".
 - Los commits se escriben en español, con prefijo tipo `feat(modulo):`, `fix(...)`, `docs:`, `test(...)`.
-- Cada cambio de comportamiento se verifica **ejecutándolo**, no suponiendo que anda. Las cinco suites de prueba existen por eso.
+- Cada cambio de comportamiento se verifica **ejecutándolo**, no suponiendo que anda. Las seis suites de prueba existen por eso.

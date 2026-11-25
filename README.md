@@ -10,9 +10,9 @@ ERP con IA · Trabajo Práctico Integrador · **Sistemas de Información para Ma
 
 | Nombre y apellido | Legajo | GitHub |
 | --- | --- | --- |
-| Santiago Redondo | _a completar_ | [@santiredondo](https://github.com/santiredondo) |
-| Lautaro Rizzi | _a completar_ | [@lautarorizzi1996-dot](https://github.com/lautarorizzi1996-dot) |
-| David Bustamante | _a completar_ | [@dmb824](https://github.com/dmb824) |
+| Santiago Redondo | **COMPLETAR** | [@santiredondo](https://github.com/santiredondo) |
+| Lautaro Rizzi | **COMPLETAR** | [@lautarorizzi1996-dot](https://github.com/lautarorizzi1996-dot) |
+| David Bustamante | **COMPLETAR** | [@dmb824](https://github.com/dmb824) |
 
 ---
 
@@ -99,6 +99,7 @@ erp/
   modelos.py         modelos de datos
   validaciones.py    validación de formularios
   servicios.py       reglas de negocio de ventas y compras (stock, costo, confirmación, anulación)
+  reportes.py        consultas de los reportes (solo lectura)
   reposicion.py      cálculo de la sugerencia de reposición (funciones puras)
   explicacion.py     explicación en castellano: plantilla o LLM opcional
   servicio_reposicion.py  sugerencias en la base y decisión humana (aceptar/rechazar)
@@ -110,6 +111,7 @@ erp/
     proveedores.py   CRUD de proveedores (blueprint, compradores y administradores)
     compras.py       registro de compras (blueprint, compradores y administradores)
     reposicion.py    sugerencias de reposición (blueprint, compradores y administradores)
+    reportes.py      ventas por mes y valor del stock (blueprint, por rol)
     usuarios.py      CRUD de usuarios (blueprint, solo administradores)
     auth.py          ingreso y salida del sistema
   templates/         plantillas Jinja2
@@ -142,4 +144,5 @@ simular_historial.py 90 días de ventas simuladas (una sola vez) para probar rep
 | Registro de compras (con proveedores y costo por promedio ponderado) | ✅ [docs/compras-diseno.md](docs/compras-diseno.md) |
 | Workshop 4 · Checkpoint 1 — campos de usuario y autenticación | ✅ [docs/usuarios-y-autenticacion.md](docs/usuarios-y-autenticacion.md) |
 | Administración de usuarios + login | ✅ |
+| Reportes: ventas por mes, valor del stock y métricas de productos | ✅ (`prueba_reportes.py`) |
 | IA — sugerencia de reposición (números en Python, texto opcional por LLM) | ✅ [docs/reposicion-diseno.md](docs/reposicion-diseno.md) |
