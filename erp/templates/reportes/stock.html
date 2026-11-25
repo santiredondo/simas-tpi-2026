@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block titulo %}Valor del stock · ERP grupo21{% endblock %}
+
+{% block contenido %}
+  <div class="encabezado">
+    <div>
+      <h1>Valor del stock</h1>
+      <p class="sutil">
+        Productos activos, stock × costo (promedio ponderado de las compras).
+      </p>
+    </div>
+  </div>
+
+  {% if not datos.valuados %}
+    <p class="vacio">Todavía no hay productos con costo registrado.</p>
+  {% else %}
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Producto</th>
+            <th class="der">Stock</th>
+            <th class="der">Costo</th>
+            <th class="der">Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for producto, valor in datos.valuados %}
+            <tr>
+              <td class="mono">{{ producto.codigo }}</td>
+              <td>{{ producto.nombre }}</td>
+              <td class="der num">{{ producto.stock|cantidad }} {{ producto.unidad|lower }}</td>
+              <td class="der num">{{ producto.costo|pesos }}</td>
+              <td class="der num">{{ valor|pesos }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="4">Total del inventario valuado</th>
+            <th class="der num">{{ datos.total|pesos }}</th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  {% endif %}
+
+  {% if datos.sin_costo %}
+    <h2>Sin costo registrado</h2>
+    <p class="sutil">
+      No se pueden valuar hasta su primera compra, por eso no entran en el total.
+    </p>
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead>
+          <tr><th>Código</th><th>Producto</th><th class="der">Stock</th></tr>
+        </thead>
+        <tbody>
+          {% for producto in datos.sin_costo %}
+            <tr>
+              <td class="mono">{{ producto.codigo }}</td>
+              <td>{{ producto.nombre }}</td>
+              <td class="der num">{{ producto.stock|cantidad }} {{ producto.unidad|lower }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

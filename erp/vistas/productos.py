@@ -12,6 +12,7 @@ from sqlalchemy import or_, select
 
 from erp.extensiones import db
 from erp.modelos import UNIDADES, Producto
+from erp.reportes import metricas_productos
 from erp.validaciones import validar_producto
 
 bp = Blueprint("productos", __name__, url_prefix="/productos")
@@ -59,6 +60,7 @@ def listar():
         productos=productos,
         texto=texto,
         ver=ver,
+        metricas=metricas_productos(),
     )
 
 

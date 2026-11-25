@@ -19,6 +19,12 @@
         <a href="{{ url_for('compras.listar') }}">Compras</a>
         <a href="{{ url_for('reposicion.listar') }}">Reposición</a>
       {% endif %}
+      {% if g.usuario and g.usuario.rol.nombre in ('ADMINISTRADOR', 'VENDEDOR') %}
+        <a href="{{ url_for('reportes.ventas') }}">Ventas por mes</a>
+      {% endif %}
+      {% if g.usuario and g.usuario.rol.nombre in ('ADMINISTRADOR', 'COMPRADOR') %}
+        <a href="{{ url_for('reportes.stock') }}">Valor del stock</a>
+      {% endif %}
       {% if g.usuario and g.usuario.rol.nombre == 'ADMINISTRADOR' %}
         <a href="{{ url_for('usuarios.listar') }}">Usuarios</a>
         <a href="{{ url_for('usuarios.solicitudes') }}">Solicitudes</a>

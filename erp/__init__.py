@@ -29,6 +29,7 @@ def crear_app(config=Config) -> Flask:
         compras,
         productos,
         proveedores,
+        reportes,
         reposicion,
         usuarios,
         ventas,
@@ -43,6 +44,7 @@ def crear_app(config=Config) -> Flask:
     app.register_blueprint(proveedores.bp)
     app.register_blueprint(compras.bp)
     app.register_blueprint(reposicion.bp)
+    app.register_blueprint(reportes.bp)
     app.register_blueprint(usuarios.bp)
 
     from erp.seguridad import cargar_usuario_actual, token_csrf, validar_csrf
