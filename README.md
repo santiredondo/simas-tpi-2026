@@ -8,11 +8,11 @@ ERP con IA · Trabajo Práctico Integrador · **Sistemas de Información para Ma
 
 ## Integrantes
 
-| Nombre y apellido | Legajo | GitHub |
-| --- | --- | --- |
-| Santiago Redondo | **COMPLETAR** | [@santiredondo](https://github.com/santiredondo) |
-| Lautaro Rizzi | **COMPLETAR** | [@lautarorizzi1996-dot](https://github.com/lautarorizzi1996-dot) |
-| David Bustamante | **COMPLETAR** | [@dmb824](https://github.com/dmb824) |
+| Nombre y apellido | GitHub |
+| --- | --- |
+| Santiago Redondo | [@santiredondo](https://github.com/santiredondo) |
+| Lautaro Rizzi | [@lautarorizzi1996-dot](https://github.com/lautarorizzi1996-dot) |
+| David Bustamante | [@dmb824](https://github.com/dmb824) |
 
 ---
 

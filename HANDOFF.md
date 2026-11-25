@@ -303,7 +303,6 @@ Implementado con un enfoque **híbrido**. Diseño completo (fórmulas, por qué 
 
 ### 7.3 Pendientes menores
 
-- Los **legajos** de los tres integrantes siguen sin completar: están marcados **COMPLETAR** en el `README.md`. Hay que llenarlos antes de entregar.
 - Métricas en el listado de productos (total de ítems, stock acumulado, valorización del inventario). Otro grupo las tiene y lucen bien en la defensa.
 - Publicación en internet con autenticación por Google. La decisión de diseño ya está tomada y documentada en `docs/usuarios-y-autenticacion.md`, sección 10: Google diría *quién es* la persona, pero el rol seguiría saliendo de nuestra base.
 
