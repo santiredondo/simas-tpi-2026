@@ -149,6 +149,15 @@ def crear_app(config=Config) -> Flask:
         anio, _, numero_mes = mes.partition("-")
         return f"{nombres[int(numero_mes) - 1]} {anio}"
 
+    @app.template_global("rotulos_grafico")
+    def rotulos_grafico(meses: list) -> list[tuple[str, str]]:
+        """[(mes_corto, aclaracion)] de cada barra: 'Nov 2026', 'al 26'."""
+        from erp.reportes import aclaracion_mes, hoy_local, primera_venta_local
+
+        hoy, primera = hoy_local(), primera_venta_local()
+        primer = meses[0].mes if meses else ""
+        return [(formato_mes_corto(m.mes), aclaracion_mes(m.mes, hoy, primera, primer)) for m in meses]
+
     @app.template_filter("sin_meses_vacios_iniciales")
     def sin_meses_vacios_iniciales(meses: list) -> list:
         """Quita los meses en $0 anteriores a la primera venta (no aportan nada al gráfico)."""

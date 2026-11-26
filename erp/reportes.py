@@ -14,7 +14,7 @@ import calendar
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from erp.extensiones import db
 from erp.modelos import Producto, Venta, a_hora_local, ahora
@@ -193,3 +193,38 @@ def tablero(rol: str, hoy: date | None = None) -> dict:
         datos["urgentes"] = pendientes[:5]
 
     return datos
+
+
+# ---------------------------------------------------------------------------
+# Rótulos del gráfico de ventas por mes
+# ---------------------------------------------------------------------------
+def primera_venta_local() -> date | None:
+    """Día local de la primera venta confirmada (None si no hay ninguna)."""
+    primera = db.session.scalar(
+        select(func.min(Venta.fecha)).where(Venta.estado == "CONFIRMADA")
+    )
+    return date.fromisoformat(a_hora_local(primera, "%Y-%m-%d")) if primera else None
+
+
+def aclaracion_mes(mes: str, hoy: date, primera: date | None, primer_mes: str) -> str:
+    """Aclaración de un mes cuyos datos no cubren todos sus días, o "" si está completo.
+
+    - mes en curso: "al 26" (solo corre hasta hoy);
+    - primer mes del gráfico con historial incompleto al principio: "desde el 28"
+      (la primera venta no fue el día 1);
+    - si ocurren las dos cosas a la vez: "del 5 al 26".
+    """
+    en_curso = mes == f"{hoy.year:04d}-{hoy.month:02d}"
+    desde = (
+        primera is not None
+        and mes == primer_mes
+        and mes == f"{primera.year:04d}-{primera.month:02d}"
+        and primera.day > 1
+    )
+    if en_curso and desde:
+        return f"del {primera.day} al {hoy.day}"
+    if en_curso:
+        return f"al {hoy.day}"
+    if desde:
+        return f"desde el {primera.day}"
+    return ""

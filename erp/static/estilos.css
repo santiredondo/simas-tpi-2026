@@ -396,5 +396,6 @@ input:focus, select:focus, textarea:focus {
 .grafico .barra-ultimo { fill: var(--marca); }
 .grafico text { fill: var(--gris-texto); font-family: inherit; }
 .grafico .mes { font-size: 15px; }
+.grafico .aclaracion { font-size: 13px; fill: var(--sutil); }
 .grafico .valor { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; fill: var(--texto); }
 .grafico .eje { stroke: #cbd2dc; }

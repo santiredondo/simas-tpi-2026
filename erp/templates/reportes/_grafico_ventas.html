@@ -3,12 +3,13 @@
    Barras grises; el último mes, en el color de marca; el valor abreviado arriba de cada barra.
    Se omiten los meses en $0 anteriores a la primera venta. #}
 {% set meses = meses|sin_meses_vacios_iniciales %}
+{% set rotulos = rotulos_grafico(meses) %}
 {% set maximo = meses|map(attribute='total')|max %}
 {% set ancho = 960 %}
 {% set izq = 20 %}
 {% set cupo = (ancho - izq * 2) / meses|length %}
 {% set barra = [cupo * 0.55, 110]|min %}
-<svg class="grafico" viewBox="0 0 {{ ancho }} 270" width="100%" preserveAspectRatio="xMidYMid meet"
+<svg class="grafico" viewBox="0 0 {{ ancho }} 285" width="100%" preserveAspectRatio="xMidYMid meet"
      role="img" aria-label="Total vendido por mes">
   <line class="eje" x1="{{ izq }}" y1="220" x2="{{ ancho - izq }}" y2="220"/>
   {% for m in meses %}
@@ -17,6 +18,7 @@
     <rect class="{{ 'barra-ultimo' if loop.last else 'barra-mes' }}" x="{{ (centro - barra / 2)|round(1) }}"
           y="{{ 220 - alto }}" width="{{ barra|round(1) }}" height="{{ alto }}" rx="4"/>
     <text class="valor" x="{{ centro|round(1) }}" y="{{ 212 - alto }}" text-anchor="middle">{{ m.total|pesos_corto }}</text>
-    <text class="mes" x="{{ centro|round(1) }}" y="244" text-anchor="middle">{{ m.mes|mes_corto }}</text>
+    <text class="mes" x="{{ centro|round(1) }}" y="244" text-anchor="middle">{{ rotulos[loop.index0][0] }}
+      {%- if rotulos[loop.index0][1] %} <tspan class="aclaracion" x="{{ centro|round(1) }}" dy="18">({{ rotulos[loop.index0][1] }})</tspan>{% endif %}</text>
   {% endfor %}
 </svg>

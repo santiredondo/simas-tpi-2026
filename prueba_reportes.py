@@ -22,7 +22,7 @@ from urllib.parse import urlparse
 from erp import crear_app
 from erp.extensiones import db
 from erp.modelos import Cliente, MovimientoStock, Producto, Venta
-from erp.reportes import tablero, valor_stock, ventas_mes_vs_anterior, ventas_por_mes
+from erp.reportes import aclaracion_mes, tablero, valor_stock, ventas_mes_vs_anterior, ventas_por_mes
 from erp.servicios import agregar_linea, anular_venta, confirmar_venta
 
 D = Decimal
@@ -268,7 +268,7 @@ def main() -> None:
             limpiar(ids_ventas, ids_productos, id_cliente)
         print("  Ventas anuladas y producto/cliente de prueba desactivados (no se borró nada).")
 
-    print("\nLas 18 comprobaciones pasaron.\n")
+    print("\nLas 19 comprobaciones pasaron.\n")
 
 
 if __name__ == "__main__":
