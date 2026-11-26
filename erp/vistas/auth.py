@@ -94,8 +94,6 @@ def login():
     registrar_intento(email, exitoso=True)
     iniciar_sesion(usuario)
 
-    flash(f"Hola, {usuario.nombre}.", "exito")
-
     # Mostrar el acceso anterior permite que el propio usuario detecte un
     # ingreso que no hizo: es la defensa más barata que existe.
     if acceso_anterior is not None:
