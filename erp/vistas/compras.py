@@ -59,7 +59,7 @@ def listar():
     if estado:
         consulta = consulta.where(Compra.estado == estado)
 
-    compras = db.session.scalars(consulta.order_by(Compra.id.desc())).all()
+    compras = db.session.scalars(consulta.order_by(Compra.fecha.desc(), Compra.id.desc())).all()
 
     return render_template("compras/lista.html", compras=compras, estado=estado)
 

@@ -41,7 +41,7 @@ def listar():
     if estado:
         consulta = consulta.where(Venta.estado == estado)
 
-    ventas = db.session.scalars(consulta.order_by(Venta.id.desc())).all()
+    ventas = db.session.scalars(consulta.order_by(Venta.fecha.desc(), Venta.id.desc())).all()
 
     return render_template("ventas/lista.html", ventas=ventas, estado=estado)
 
