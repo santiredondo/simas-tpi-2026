@@ -124,7 +124,6 @@ Los números de una sugerencia (demanda media, desvío, stock de seguridad, punt
 
 ## Pendientes
 
-- [ ] Legajos de los integrantes y usuarios de GitHub de Lautaro y David
 - [ ] ¿La venta descuenta stock al confirmar o al entregar? (por ahora: **al confirmar**)
 - [ ] ¿Un solo depósito o varios? (por ahora: **uno solo**)
 - [x] Criterio de costeo: **promedio ponderado** (decidido al implementar compras, ver decisión 7)
