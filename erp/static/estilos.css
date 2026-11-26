@@ -57,24 +57,57 @@ a { color: var(--marca); }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  padding: 0.8rem 2rem;
+  gap: 1rem;
+  padding: 0.8rem 1.25rem;
   background: var(--panel);
   border-bottom: 1px solid var(--borde);
   box-shadow: var(--sombra);
 }
 
-.marca { font-weight: 700; font-size: 1.05rem; text-decoration: none; color: var(--marca); }
+.marca { font-weight: 700; font-size: 1.05rem; text-decoration: none; color: var(--marca); white-space: nowrap; }
 
-.barra nav { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-right: auto; }
+.barra nav { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.15rem; margin-right: auto; }
 .barra nav a {
   color: var(--gris-texto);
   text-decoration: none;
   font-weight: 500;
-  padding: 0.35rem 0.75rem;
+  padding: 0.35rem 0.6rem;
   border-radius: var(--radio);
+  white-space: nowrap;
 }
 .barra nav a:hover { background: var(--fila-hover); color: var(--marca); }
+/* Grupos desplegables del menú: CSS puro, se abren con hover o foco (teclado/táctil). */
+.menu-grupo { position: relative; }
+.menu-titulo {
+  font: inherit;
+  font-weight: 500;
+  color: var(--gris-texto);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--radio);
+  white-space: nowrap;
+}
+.menu-grupo:hover .menu-titulo,
+.menu-grupo:focus-within .menu-titulo { background: var(--fila-hover); color: var(--marca); }
+.menu-titulo.activo { background: var(--marca-fondo); color: var(--marca); font-weight: 600; }
+.menu-lista {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 20;
+  min-width: 11rem;
+  padding: 0.3rem;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+.menu-grupo:hover .menu-lista,
+.menu-grupo:focus-within .menu-lista { display: block; }
+.menu-lista a { display: block; }
 /* Sección activa */
 .barra nav a.activo { background: var(--marca-fondo); color: var(--marca); font-weight: 600; }
 
@@ -295,7 +328,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* ---------- Sesión y login ---------- */
-.sesion { display: flex; align-items: center; gap: 0.75rem; }
+.sesion { display: flex; align-items: center; gap: 0.75rem; white-space: nowrap; }
 .sesion form { display: inline; }
 
 .pantalla-login {
@@ -362,5 +395,6 @@ input:focus, select:focus, textarea:focus {
 .grafico .barra-mes { fill: #b8c0cc; }
 .grafico .barra-ultimo { fill: var(--marca); }
 .grafico text { fill: var(--gris-texto); font-family: inherit; }
-.grafico .valor { font-size: 11px; font-variant-numeric: tabular-nums; fill: var(--texto); }
+.grafico .mes { font-size: 15px; }
+.grafico .valor { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; fill: var(--texto); }
 .grafico .eje { stroke: #cbd2dc; }
