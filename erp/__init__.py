@@ -106,13 +106,56 @@ def crear_app(config=Config) -> Flask:
     # plantillas y mensajes flash.
     app.add_template_filter(a_hora_local, "hora_local")
 
-    @app.template_filter("cantidad")
-    def formato_cantidad(valor: Decimal | float | None) -> str:
-        """Muestra 110 en lugar de 110.00, pero conserva los decimales si los hay."""
+    @app.template_filter("numero")
+    def formato_numero(valor, decimales: int | None = None) -> str:
+        """Número en formato argentino: punto de miles, coma decimal.
+
+        decimales=None  muestra los decimales que haya (hasta 2) sin ceros de
+                        relleno: 110 -> "110", 2.5 -> "2,5", 1234.5 -> "1.234,5".
+        decimales=n     fija exactamente n decimales: (4.0, 1) -> "4,0".
+        """
+        if valor is None:
+            return "-"
+        numero = Decimal(str(valor))
+        if decimales is None:
+            numero = numero.quantize(Decimal("0.01"))
+            texto = f"{numero:,.2f}"
+            if "." in texto:
+                texto = texto.rstrip("0").rstrip(".")
+        else:
+            texto = f"{numero:,.{int(decimales)}f}"
+        # 1,234.5 (inglés) -> 1.234,5 (argentino)
+        return texto.translate(str.maketrans(",.", ".,"))
+
+    # Misma regla para las cantidades de stock: el nombre viejo sigue funcionando.
+    app.add_template_filter(formato_numero, "cantidad")
+
+    @app.template_filter("pesos_corto")
+    def formato_pesos_corto(valor) -> str:
+        """Plata abreviada para ejes y etiquetas de gráficos: $5,6 M · $729 mil."""
         if valor is None:
             return "-"
         numero = Decimal(valor)
-        return str(numero.quantize(Decimal(1)) if numero == numero.to_integral() else numero)
+        if numero >= 1_000_000:
+            return f"${formato_numero(numero / 1_000_000, 1)} M"
+        if numero >= 10_000:
+            return f"${formato_numero(numero / 1000, 0)} mil"
+        return f"${formato_numero(numero, 0)}"
+
+    @app.template_filter("mes_corto")
+    def formato_mes_corto(mes: str) -> str:
+        """'2026-08' -> 'Ago 2026'."""
+        nombres = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
+        anio, _, numero_mes = mes.partition("-")
+        return f"{nombres[int(numero_mes) - 1]} {anio}"
+
+    @app.template_filter("sin_meses_vacios_iniciales")
+    def sin_meses_vacios_iniciales(meses: list) -> list:
+        """Quita los meses en $0 anteriores a la primera venta (no aportan nada al gráfico)."""
+        for i, m in enumerate(meses):
+            if m.total > 0:
+                return list(meses[i:])
+        return list(meses)
 
     @app.cli.command("init-db")
     def init_db():

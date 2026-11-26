@@ -43,10 +43,10 @@
                 <span class="mono">{{ s.producto.codigo }}</span><br>{{ s.producto.nombre }}
                 <br><span class="sutil">Calculada {{ s.fecha_calculo|hora_local }}</span>
               </td>
-              <td class="der num">{{ s.stock_al_calcular }}</td>
-              <td class="der num">{{ s.punto_reposicion }}</td>
-              <td class="der num">{{ s.dias_hasta_quiebre }}</td>
-              <td class="der num"><strong>{{ s.cantidad_sugerida }}</strong></td>
+              <td class="der num">{{ s.stock_al_calcular|numero }}</td>
+              <td class="der num">{{ s.punto_reposicion|numero }}</td>
+              <td class="der num">{{ s.dias_hasta_quiebre|numero(1) }}</td>
+              <td class="der num"><strong>{{ s.cantidad_sugerida|numero }}</strong></td>
               <td>
                 {{ s.explicacion }}
                 <br><span class="sutil">

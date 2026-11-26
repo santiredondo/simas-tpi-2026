@@ -43,7 +43,7 @@
               <td class="mono">#{{ compra.id }}</td>
               <td>{{ compra.fecha|hora_local }}</td>
               <td>{{ compra.proveedor.razon_social }}</td>
-              <td class="der num">{{ compra.lineas|length }}</td>
+              <td class="der num">{{ compra.lineas|length|numero(0) }}</td>
               <td class="der num">{{ compra.total|pesos }}</td>
               <td>
                 {% if compra.estado == 'CONFIRMADA' %}

@@ -16,8 +16,8 @@
 
   {# Métricas del inventario activo (no dependen del filtro de búsqueda). #}
   <div class="fila fila--tres" style="margin-bottom:1rem">
-    <div class="campo"><span class="sutil">Productos activos</span><br><strong>{{ metricas.activos }}</strong></div>
-    <div class="campo"><span class="sutil">Productos a reponer (stock ≤ mínimo)</span><br><strong>{{ metricas.a_reponer }}</strong></div>
+    <div class="campo"><span class="sutil">Productos activos</span><br><strong>{{ metricas.activos|numero(0) }}</strong></div>
+    <div class="campo"><span class="sutil">Productos a reponer (stock ≤ mínimo)</span><br><strong>{{ metricas.a_reponer|numero(0) }}</strong></div>
     <div class="campo"><span class="sutil">Valor del inventario</span><br><strong>{{ metricas.valor_inventario|pesos }}</strong></div>
   </div>
 

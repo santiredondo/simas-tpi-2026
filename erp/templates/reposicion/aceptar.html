@@ -10,7 +10,7 @@
   <h1>Aceptar sugerencia</h1>
   <p>
     <strong>{{ sugerencia.producto.codigo }} — {{ sugerencia.producto.nombre }}</strong>:
-    comprar <strong>{{ sugerencia.cantidad_sugerida }}</strong>
+    comprar <strong>{{ sugerencia.cantidad_sugerida|numero }}</strong>
     {{ sugerencia.producto.unidad|lower }}.
   </p>
   <p class="sutil">{{ sugerencia.explicacion }}</p>
@@ -46,7 +46,7 @@
              class="{{ 'con-error' if errores.get('costo') }}">
       <p class="sutil">
         {% if sugerencia.producto.costo %}
-          Si lo dejás vacío se usa el costo actual del producto ({{ sugerencia.producto.costo }}).
+          Si lo dejás vacío se usa el costo actual del producto ({{ sugerencia.producto.costo|pesos }}).
         {% else %}
           El producto todavía no tiene costo registrado: indicalo acá.
         {% endif %}

@@ -22,9 +22,9 @@
           {% if ventas.variacion is none %}
             <strong>—</strong>
           {% elif ventas.variacion >= 0 %}
-            <span class="sube">▲ {{ ventas.variacion|string|replace('.', ',') }} %</span>
+            <span class="sube">▲ {{ ventas.variacion|numero(1) }} %</span>
           {% else %}
-            <span class="baja">▼ {{ (-ventas.variacion)|string|replace('.', ',') }} %</span>
+            <span class="baja">▼ {{ (-ventas.variacion)|numero(1) }} %</span>
           {% endif %}
         </div>
       </div>
@@ -38,12 +38,12 @@
       </div>
       <div class="tarjeta kpi" id="kpi-reponer">
         <div class="kpi-titulo">Productos a reponer</div>
-        <div class="kpi-valor">{{ a_reponer }}</div>
+        <div class="kpi-valor">{{ a_reponer|numero(0) }}</div>
         <div class="kpi-detalle">stock menor o igual al mínimo</div>
       </div>
       <div class="tarjeta kpi" id="kpi-sugerencias">
         <div class="kpi-titulo">Sugerencias pendientes</div>
-        <div class="kpi-valor">{{ pendientes }}</div>
+        <div class="kpi-valor">{{ pendientes|numero(0) }}</div>
         <div class="kpi-detalle"><a href="{{ url_for('reposicion.listar') }}">Ir a Reposición</a></div>
       </div>
     {% endif %}
@@ -80,9 +80,9 @@
               {% for s in urgentes %}
                 <tr>
                   <td><span class="mono">{{ s.producto.codigo }}</span> {{ s.producto.nombre }}</td>
-                  <td class="der num">{{ s.stock_al_calcular|cantidad }}</td>
-                  <td class="der num">{{ s.dias_hasta_quiebre }}</td>
-                  <td class="der num"><strong>{{ s.cantidad_sugerida|cantidad }}</strong></td>
+                  <td class="der num">{{ s.stock_al_calcular|numero }}</td>
+                  <td class="der num">{{ s.dias_hasta_quiebre|numero(1) }}</td>
+                  <td class="der num"><strong>{{ s.cantidad_sugerida|numero }}</strong></td>
                   <td><span class="etiqueta etiqueta--azul">Pendiente</span></td>
                   <td class="der acciones"><a href="{{ url_for('reposicion.listar') }}">Reposición</a></td>
                 </tr>

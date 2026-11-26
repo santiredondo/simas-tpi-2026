@@ -38,7 +38,7 @@
           {% for m in meses %}
             <tr>
               <td class="mono">{{ m.mes }}</td>
-              <td class="der num">{{ m.cantidad }}</td>
+              <td class="der num">{{ m.cantidad|numero(0) }}</td>
               <td class="der num">{{ m.total|pesos }}</td>
             </tr>
           {% endfor %}
@@ -46,7 +46,7 @@
         <tfoot>
           <tr>
             <th>Total</th>
-            <th class="der num">{{ cantidad }}</th>
+            <th class="der num">{{ cantidad|numero(0) }}</th>
             <th class="der num">{{ total|pesos }}</th>
           </tr>
         </tfoot>
