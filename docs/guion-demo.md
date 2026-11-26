@@ -1,8 +1,20 @@
 # Guion de la demo — defensa del ERP grupo21
 
-Recorrido de 10 pasos (unos 12–15 minutos). Preparación: base con `semillas.py` y
-`python simular_historial.py` ya corridos, servidor con `python run.py`, tres
-ventanas (o una ventana privada por rol) para no estar saliendo y entrando.
+Recorrido de 10 pasos (unos 12–15 minutos). Preparación: base de demo `erp_demo`
+(historial hasta hoy, sin datos con aspecto de prueba), tres ventanas (o una
+ventana privada por rol) para no estar saliendo y entrando.
+
+Para armar la base de demo (una sola vez): crear `erp_demo` con
+`database/erp_script_grupo_21.sql` cambiando solo el nombre de la base, copiar
+`.env` a `.env.demo` con `DATABASE_URL` apuntando a `erp_demo` (el archivo no se
+commitea), y correr con `ENV_FILE=.env.demo`: `python semillas.py` y
+`python simular_historial.py --demo`. Para levantar la app contra esa base:
+
+```powershell
+$env:ENV_FILE=".env.demo"; .venv\Scripts\python.exe run.py
+```
+
+(`$env:PORT=5001` antes del comando cambia el puerto si el 5000 está ocupado.)
 
 | Rol | Usuario | Contraseña |
 | --- | --- | --- |
@@ -13,7 +25,7 @@ ventanas (o una ventana privada por rol) para no estar saliendo y entrando.
 ---
 
 ## 1. Login como Vendedor y qué ve cada rol
-**Hacer:** entrar como Lautaro. Mostrar el menú: Productos, Clientes, Ventas, Ventas por mes. Probar escribir `/compras/` en la URL.
+**Hacer:** entrar como Lautaro. Mostrar el menú: Productos, Clientes, Ventas y el desplegable Reportes. Probar escribir `/compras/` en la URL.
 **Decir:** «Cada integrante tiene su rol. El vendedor no ve Compras, pero además, aunque escriba la URL a mano, el servidor lo rechaza.»
 **Regla que muestra:** los permisos se validan **en el servidor**, no escondiendo botones (`rol_requerido` en cada blueprint).
 
@@ -48,12 +60,12 @@ ventanas (o una ventana privada por rol) para no estar saliendo y entrando.
 **Regla:** nada de la IA toca el stock; una sugerencia resuelta no se resuelve de nuevo.
 
 ## 8. Reportes (Administrador)
-**Hacer:** entrar como Santiago. «Ventas por mes» (tabla + gráfico) y «Valor del stock» (total y productos sin costo aparte).
+**Hacer:** entrar como Santiago. Menú Reportes → «Ventas por mes» (tabla + gráfico) y «Valor del stock» (total y productos sin costo aparte).
 **Decir:** «Solo cuentan ventas confirmadas y el mes se asigna en hora argentina. El valor del stock no mezcla productos sin costo: los separa.»
 **Regla:** fechas en **UTC en la base, hora argentina al mostrar** (`a_hora_local`); Decimal para la plata.
 
 ## 9. Administración de usuarios y seguridad
-**Hacer:** Usuarios (solo Administrador): crear/bloquear. Mencionar login con bloqueo por intentos fallidos, CSRF y caducidad de sesión.
+**Hacer:** Administración → Usuarios (solo Administrador): crear/bloquear. Mencionar login con bloqueo por intentos fallidos, CSRF y caducidad de sesión.
 **Decir:** «La autenticación es propia: hash scrypt, sesión firmada, bloqueo, CSRF.»
 **Regla:** seguridad por diseño; el rol sale de nuestra base.
 
@@ -65,6 +77,6 @@ ventanas (o una ventana privada por rol) para no estar saliendo y entrando.
 ---
 
 ### Si algo falla en vivo
-- Sin sugerencias: correr `python simular_historial.py` (solo corre una vez) y «Recalcular».
+- Sin sugerencias: «Recalcular» en Reposición (en la base de demo arranca sin sugerencias a propósito, para mostrar el paso 6).
 - Sin API key la explicación dice «Texto automático»: es el comportamiento esperado, no un error.
 - El nombre de modelo de IA (`MODELO_IA`) no fue probado contra la API real: no prometer el texto del LLM salvo que se haya probado con clave antes.

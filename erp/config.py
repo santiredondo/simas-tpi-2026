@@ -6,7 +6,9 @@ from decimal import Decimal
 
 from dotenv import load_dotenv
 
-load_dotenv()
+# ENV_FILE permite apuntar a otro archivo de entorno (p. ej. .env.demo para la
+# base de la defensa) sin tocar el .env de desarrollo.
+load_dotenv(os.getenv("ENV_FILE") or None)
 
 
 class Config:

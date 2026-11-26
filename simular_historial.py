@@ -1,4 +1,4 @@
-"""Simulador de historial de ventas:  python simular_historial.py [--en-seco]
+"""Simulador de historial de ventas:  python simular_historial.py [--en-seco] [--demo]
 
 Genera 90 días de ventas (y las compras necesarias para tener stock) para que
 el módulo de reposición tenga datos con los que trabajar.
@@ -20,6 +20,12 @@ Cómo respeta las reglas del sistema:
   - Es determinista (semilla fija) y se niega a generar dos veces.
 
 --en-seco: calcula y muestra el plan sin escribir nada en la base.
+
+--demo: para la base de la defensa (erp_demo). El historial llega hasta HOY
+  inclusive (hasta la hora actual) y se reparte entre los clientes y
+  proveedores reales de semillas.py, sin el rótulo «simulado» ni observaciones
+  de prueba, para que las pantallas se vean como un sistema en uso. Solo se
+  corre sobre una base sin ventas confirmadas.
 """
 
 import random
@@ -85,14 +91,22 @@ def hoy_local() -> date:
     return (ahora() - DESFASE_UTC).date()
 
 
-def planificar(stocks: dict[str, Decimal], hoy: date) -> list[Operacion]:
-    """Arma, sin tocar la base, la lista cronológica de compras y ventas."""
+def planificar(
+    stocks: dict[str, Decimal], hoy: date, incluir_hoy: bool = False, hora_actual: int = 24
+) -> list[Operacion]:
+    """Arma, sin tocar la base, la lista cronológica de compras y ventas.
+
+    incluir_hoy: también simula el día de hoy, solo con horas ya transcurridas
+    (nunca una venta en el futuro). Si todavía es temprano, hoy se omite.
+    """
     azar = random.Random(SEMILLA)
     stock = {codigo: Decimal(valor) for codigo, valor in stocks.items()}
     plan: list[Operacion] = []
 
-    for atras in range(DIAS, 0, -1):
+    for atras in range(DIAS, -1 if incluir_hoy else 0, -1):
         dia = hoy - timedelta(days=atras)
+        if atras == 0 and hora_actual < 10:
+            continue
 
         pedidos = []
         for codigo in sorted(PERFILES):
@@ -120,7 +134,10 @@ def planificar(stocks: dict[str, Decimal], hoy: date) -> list[Operacion]:
 
         for codigo, cantidad in pedidos:
             stock[codigo] -= cantidad
-        plan.append(Operacion(dia, azar.randint(9, 18), "VENTA", pedidos))
+        hora = azar.randint(9, 18)
+        if atras == 0:
+            hora = min(hora, hora_actual - 1)
+        plan.append(Operacion(dia, hora, "VENTA", pedidos))
 
     plan.append(Operacion(hoy, 0, "FIN", [(c, q) for c, q in sorted(stock.items())]))
     return plan
@@ -159,13 +176,25 @@ def _retrotraer(operacion, momento: datetime, movimientos) -> None:
         movimiento.fecha = momento
 
 
-def ejecutar(plan: list[Operacion]) -> tuple[int, int]:
-    cliente = _obtener_o_crear(
-        Cliente, razon_social=CLIENTE_SIMULADO, email="simulado@grupo21.test"
-    )
-    proveedor = _obtener_o_crear(
-        Proveedor, razon_social=PROVEEDOR_SIMULADO, email="simulado@grupo21.test"
-    )
+def ejecutar(plan: list[Operacion], demo: bool = False) -> tuple[int, int]:
+    if demo:
+        # Clientes y proveedores reales de semillas.py, repartidos de forma
+        # determinista; sin marca ni observaciones.
+        marca = None
+        clientes = list(db.session.scalars(select(Cliente).order_by(Cliente.id)))
+        proveedores = list(db.session.scalars(select(Proveedor).order_by(Proveedor.id)))
+        if not clientes or not proveedores:
+            raise SystemExit("Faltan clientes o proveedores: corré semillas.py primero.")
+        reparto = random.Random(SEMILLA + 1)
+    else:
+        marca = MARCA
+        clientes = [_obtener_o_crear(
+            Cliente, razon_social=CLIENTE_SIMULADO, email="simulado@grupo21.test"
+        )]
+        proveedores = [_obtener_o_crear(
+            Proveedor, razon_social=PROVEEDOR_SIMULADO, email="simulado@grupo21.test"
+        )]
+        reparto = random.Random(SEMILLA + 1)
     productos = {
         p.codigo: p
         for p in db.session.scalars(select(Producto).where(Producto.codigo.in_(PERFILES)))
@@ -186,7 +215,7 @@ def ejecutar(plan: list[Operacion]) -> tuple[int, int]:
             momento = _utc(operacion.dia, operacion.hora, 0 if operacion.tipo == "COMPRA" else 30)
 
             if operacion.tipo == "COMPRA":
-                compra = Compra(proveedor_id=proveedor.id, observaciones=MARCA)
+                compra = Compra(proveedor_id=reparto.choice(proveedores).id, observaciones=marca)
                 db.session.add(compra)
                 db.session.flush()
                 for codigo, cantidad in operacion.renglones:
@@ -201,7 +230,7 @@ def ejecutar(plan: list[Operacion]) -> tuple[int, int]:
                 _retrotraer(compra, momento, movimientos)
                 compras += 1
             else:
-                venta = Venta(cliente_id=cliente.id, observaciones=MARCA)
+                venta = Venta(cliente_id=reparto.choice(clientes).id, observaciones=marca)
                 db.session.add(venta)
                 db.session.flush()
                 for codigo, cantidad in operacion.renglones:
@@ -226,10 +255,16 @@ def ejecutar(plan: list[Operacion]) -> tuple[int, int]:
 
 def main() -> None:
     en_seco = "--en-seco" in sys.argv
+    demo = "--demo" in sys.argv
     app = crear_app()
 
     with app.app_context():
-        if _ya_simulado() and not en_seco:
+        if demo and not en_seco:
+            hay = db.session.scalar(select(Venta.id).where(Venta.estado == "CONFIRMADA").limit(1))
+            if hay is not None:
+                print("La base ya tiene ventas confirmadas: --demo solo se usa sobre una base sin ventas.")
+                return
+        elif _ya_simulado() and not en_seco:
             print(
                 "El historial simulado ya fue generado (existe el cliente o ventas "
                 f"marcadas {MARCA}). No se genera de nuevo: duplicaría las ventas."
@@ -245,7 +280,8 @@ def main() -> None:
             p.codigo: p.stock
             for p in db.session.scalars(select(Producto).where(Producto.codigo.in_(PERFILES)))
         }
-        plan = planificar(stocks, hoy_local())
+        hora_actual = (ahora() - DESFASE_UTC).hour
+        plan = planificar(stocks, hoy_local(), incluir_hoy=demo, hora_actual=hora_actual)
         n_ventas = sum(1 for o in plan if o.tipo == "VENTA")
         n_compras = sum(1 for o in plan if o.tipo == "COMPRA")
         final = plan[-1].renglones
@@ -257,8 +293,9 @@ def main() -> None:
             print("--en-seco: no se escribió nada.")
             return
 
-        ventas, compras = ejecutar(plan)
-        print(f"Listo: {ventas} ventas y {compras} compras simuladas, todas marcadas {MARCA}.")
+        ventas, compras = ejecutar(plan, demo)
+        rotulo = "sin rótulo (modo demo)" if demo else f"todas marcadas {MARCA}"
+        print(f"Listo: {ventas} ventas y {compras} compras simuladas, {rotulo}.")
 
 
 if __name__ == "__main__":
