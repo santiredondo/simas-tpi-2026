@@ -11,7 +11,7 @@
         {{ 'en total (incluye dados de baja)' if ver == 'todos' else 'activos' }}
       </p>
     </div>
-    <a class="boton boton--primario" href="{{ url_for('proveedores.crear') }}">+ Nuevo proveedor</a>
+    <a class="btn btn-primario" href="{{ url_for('proveedores.crear') }}">+ Nuevo proveedor</a>
   </div>
 
   <form class="filtros" method="get" action="{{ url_for('proveedores.listar') }}">
@@ -20,7 +20,7 @@
       <option value="activos" {{ 'selected' if ver != 'todos' }}>Solo activos</option>
       <option value="todos" {{ 'selected' if ver == 'todos' }}>Todos</option>
     </select>
-    <button class="boton" type="submit">Buscar</button>
+    <button class="btn btn-secundario" type="submit">Buscar</button>
   </form>
 
   {% if not proveedores %}

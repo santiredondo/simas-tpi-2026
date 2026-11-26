@@ -31,7 +31,7 @@
 
     <form method="post" class="acciones-form">
       {{ campo_csrf() }}
-      <button class="boton boton--peligro" type="submit">Sí, anular la compra</button>
+      <button class="btn btn-peligro" type="submit">Sí, anular la compra</button>
       <a class="cancelar" href="{{ url_for('compras.detalle', id_compra=compra.id) }}">Cancelar</a>
     </form>
   </div>

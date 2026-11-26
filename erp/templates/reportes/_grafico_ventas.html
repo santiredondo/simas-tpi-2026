@@ -1,0 +1,16 @@
+{# Gráfico de barras en SVG puro (sin JavaScript). Recibe `meses`.
+   Barras grises; el último mes, en el color de marca; el valor arriba de cada barra. #}
+{% set maximo = meses|map(attribute='total')|max %}
+{% set ancho = 70 + meses|length * 80 %}
+<svg class="grafico" viewBox="0 0 {{ ancho }} 250" role="img" aria-label="Total vendido por mes"
+     style="max-width:{{ ancho }}px">
+  <line class="eje" x1="40" y1="210" x2="{{ ancho - 10 }}" y2="210"/>
+  {% for m in meses %}
+    {% set alto = (m.total / maximo * 160)|float|round(1) if maximo else 0 %}
+    {% set x = 55 + loop.index0 * 80 %}
+    <rect class="{{ 'barra-ultimo' if loop.last else 'barra-mes' }}" x="{{ x }}" y="{{ 210 - alto }}"
+          width="50" height="{{ alto }}" rx="3"/>
+    <text class="valor" x="{{ x + 25 }}" y="{{ 204 - alto }}" text-anchor="middle">{{ m.total|pesos }}</text>
+    <text x="{{ x + 25 }}" y="228" font-size="12" text-anchor="middle">{{ m.mes }}</text>
+  {% endfor %}
+</svg>

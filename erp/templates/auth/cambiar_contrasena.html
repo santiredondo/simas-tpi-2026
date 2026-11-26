@@ -53,7 +53,7 @@
     </p>
 
     <div class="acciones-form">
-      <button class="boton boton--primario" type="submit">Cambiar contraseña</button>
+      <button class="btn btn-primario" type="submit">Cambiar contraseña</button>
       {% if not g.usuario.debe_cambiar_contrasena %}
         <a class="cancelar" href="{{ url_for('productos.listar') }}">Cancelar</a>
       {% endif %}

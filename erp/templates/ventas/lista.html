@@ -8,7 +8,7 @@
       <h1>Ventas</h1>
       <p class="sutil">{{ ventas|length }} venta{{ '' if ventas|length == 1 else 's' }}</p>
     </div>
-    <a class="boton boton--primario" href="{{ url_for('ventas.nueva') }}">+ Nueva venta</a>
+    <a class="btn btn-primario" href="{{ url_for('ventas.nueva') }}">+ Nueva venta</a>
   </div>
 
   <form class="filtros" method="get" action="{{ url_for('ventas.listar') }}">
@@ -18,7 +18,7 @@
       <option value="CONFIRMADA" {{ 'selected' if estado == 'CONFIRMADA' }}>Confirmadas</option>
       <option value="ANULADA" {{ 'selected' if estado == 'ANULADA' }}>Anuladas</option>
     </select>
-    <button class="boton" type="submit">Filtrar</button>
+    <button class="btn btn-secundario" type="submit">Filtrar</button>
   </form>
 
   {% if not ventas %}
@@ -49,9 +49,9 @@
                 {% if venta.estado == 'CONFIRMADA' %}
                   <span class="etiqueta etiqueta--verde">Confirmada</span>
                 {% elif venta.estado == 'BORRADOR' %}
-                  <span class="etiqueta etiqueta--ambar">Borrador</span>
+                  <span class="etiqueta etiqueta--gris">Borrador</span>
                 {% else %}
-                  <span class="etiqueta etiqueta--gris">Anulada</span>
+                  <span class="etiqueta etiqueta--rojo">Anulada</span>
                 {% endif %}
               </td>
               <td class="der acciones">

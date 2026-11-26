@@ -13,7 +13,7 @@
     </div>
     <form method="post" action="{{ url_for('reposicion.recalcular_ahora') }}">
       {{ campo_csrf() }}
-      <button class="boton boton--primario" type="submit">Recalcular</button>
+      <button class="btn btn-primario" type="submit">Recalcular</button>
     </form>
   </div>
 
@@ -55,7 +55,7 @@
               </td>
               <td>
                 {% if s.aceptada is none %}
-                  <span class="etiqueta etiqueta--ambar">Pendiente</span>
+                  <span class="etiqueta etiqueta--azul">Pendiente</span>
                 {% elif s.aceptada %}
                   <span class="etiqueta etiqueta--verde">Aceptada</span>
                   {% if s.compra_id %}

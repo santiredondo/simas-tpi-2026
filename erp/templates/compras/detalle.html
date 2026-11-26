@@ -14,9 +14,9 @@
         {% if compra.estado == 'CONFIRMADA' %}
           <span class="etiqueta etiqueta--verde">Confirmada</span>
         {% elif compra.estado == 'BORRADOR' %}
-          <span class="etiqueta etiqueta--ambar">Borrador</span>
+          <span class="etiqueta etiqueta--gris">Borrador</span>
         {% else %}
-          <span class="etiqueta etiqueta--gris">Anulada</span>
+          <span class="etiqueta etiqueta--rojo">Anulada</span>
         {% endif %}
       </h1>
       <p class="sutil">
@@ -49,7 +49,7 @@
              style="max-width:120px" title="Cantidad" required>
       <input type="number" name="costo_unitario" id="costo_unitario" step="0.01" min="0.01"
              placeholder="Costo unit." style="max-width:140px" title="Costo unitario" required>
-      <button class="boton boton--primario" type="submit">Agregar</button>
+      <button class="btn btn-primario" type="submit">Agregar</button>
     </form>
     <script>
       // Al elegir un producto con costo conocido, se propone ese costo; la
@@ -113,14 +113,14 @@
     {% if compra.estado == 'BORRADOR' %}
       <form method="post" action="{{ url_for('compras.confirmar', id_compra=compra.id) }}">
         {{ campo_csrf() }}
-        <button class="boton boton--primario" type="submit"
+        <button class="btn btn-primario" type="submit"
                 {{ 'disabled' if not compra.lineas }}>
           Confirmar compra
         </button>
       </form>
       <span class="sutil">Al confirmar se suma el stock, se actualiza el costo y la compra ya no se puede editar.</span>
     {% elif compra.estado == 'CONFIRMADA' %}
-      <a class="boton boton--peligro" href="{{ url_for('compras.anular', id_compra=compra.id) }}">
+      <a class="btn btn-peligro" href="{{ url_for('compras.anular', id_compra=compra.id) }}">
         Anular compra
       </a>
       <span class="sutil">

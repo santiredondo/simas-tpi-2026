@@ -39,7 +39,7 @@
                 <form method="post"
                       action="{{ url_for('usuarios.resolver_solicitud', id_solicitud=solicitud.id) }}">
                   {{ campo_csrf() }}
-                  <button class="boton boton--primario" type="submit">
+                  <button class="btn btn-primario" type="submit">
                     Generar provisoria
                   </button>
                 </form>
