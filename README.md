@@ -144,5 +144,5 @@ simular_historial.py 90 días de ventas simuladas (una sola vez) para probar rep
 | Registro de compras (con proveedores y costo por promedio ponderado) | ✅ [docs/compras-diseno.md](docs/compras-diseno.md) |
 | Workshop 4 · Checkpoint 1 — campos de usuario y autenticación | ✅ [docs/usuarios-y-autenticacion.md](docs/usuarios-y-autenticacion.md) |
 | Administración de usuarios + login | ✅ |
-| Reportes: ventas por mes, valor del stock y métricas de productos | ✅ (`prueba_reportes.py`) |
+| Reportes y tablero de inicio por rol (ventas por mes, valor del stock) | ✅ (`prueba_reportes.py`) |
 | IA — sugerencia de reposición (números en Python, texto opcional por LLM) | ✅ [docs/reposicion-diseno.md](docs/reposicion-diseno.md) |

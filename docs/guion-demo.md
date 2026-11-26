@@ -58,7 +58,7 @@ ventanas (o una ventana privada por rol) para no estar saliendo y entrando.
 **Regla:** seguridad por diseño; el rol sale de nuestra base.
 
 ## 10. Cierre: pruebas y qué falta
-**Hacer:** mostrar en terminal las suites (ventas 21, seguridad 13, caducidad 5, compras 28, reposición 29, reportes 11).
+**Hacer:** mostrar en terminal las suites (ventas 21, seguridad 13, caducidad 5, compras 28, reposición 29, reportes 18).
 **Decir:** «Cada módulo se probó contra la base real, incluyendo lo que **debe fallar**. Pendiente: publicación en internet con login de Google.»
 **Regla:** cada cambio se verifica ejecutándolo.
 

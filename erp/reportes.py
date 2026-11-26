@@ -10,13 +10,14 @@
 """
 
 from dataclasses import dataclass, field
+import calendar
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import select
 
 from erp.extensiones import db
-from erp.modelos import Producto, Venta, a_hora_local
+from erp.modelos import Producto, Venta, a_hora_local, ahora
 
 CENTAVOS = Decimal("0.01")
 
@@ -102,3 +103,93 @@ def metricas_productos() -> dict:
         "a_reponer": sum(1 for p in productos if p.stock <= p.stock_minimo),
         "valor_inventario": valor_stock().total,
     }
+
+
+# ---------------------------------------------------------------------------
+# Tablero de inicio
+# ---------------------------------------------------------------------------
+def hoy_local() -> date:
+    """Fecha de hoy en Argentina."""
+    return date.fromisoformat(a_hora_local(ahora(), "%Y-%m-%d"))
+
+
+def rango_ultimos_meses(hoy: date, cantidad: int = 6) -> tuple[date, date]:
+    """(desde, hasta): el mes actual y los `cantidad - 1` anteriores, hasta hoy."""
+    indice = hoy.year * 12 + (hoy.month - 1) - (cantidad - 1)
+    return date(indice // 12, indice % 12 + 1, 1), hoy
+
+
+@dataclass
+class VentasVsAnterior:
+    actual: Decimal
+    anterior: Decimal
+    variacion: Decimal | None  # en %, None si el mes anterior fue 0
+    tramo_actual: tuple[date, date]
+    tramo_anterior: tuple[date, date]
+
+
+def ventas_mes_vs_anterior(hoy: date) -> VentasVsAnterior:
+    """Ventas del mes en curso (del 1 a hoy) contra el MISMO TRAMO del mes anterior.
+
+    Comparar el mes parcial con el mes anterior completo daría siempre una caída
+    falsa a principios de mes: se compara del 1 al día N en ambos. Si el mes
+    anterior tiene menos días que N (hoy es 31 y el anterior tuvo 30), el tramo
+    anterior se corta en su último día.
+    """
+    inicio_actual = hoy.replace(day=1)
+    ultimo_anterior = inicio_actual - timedelta(days=1)
+    inicio_anterior = ultimo_anterior.replace(day=1)
+    dia_tope = min(hoy.day, calendar.monthrange(ultimo_anterior.year, ultimo_anterior.month)[1])
+    fin_anterior = inicio_anterior.replace(day=dia_tope)
+
+    # ventas_por_mes ya cuenta solo CONFIRMADAS y asigna el mes en hora local.
+    actual = ventas_por_mes(inicio_actual, hoy)[0].total
+    anterior = ventas_por_mes(inicio_anterior, fin_anterior)[0].total
+
+    variacion = None
+    if anterior > 0:
+        variacion = ((actual - anterior) / anterior * 100).quantize(Decimal("0.1"))
+
+    return VentasVsAnterior(
+        actual, anterior, variacion, (inicio_actual, hoy), (inicio_anterior, fin_anterior)
+    )
+
+
+def sugerencias_pendientes() -> list:
+    """Última sugerencia de cada producto activo que nadie resolvió todavía.
+
+    Ordenadas por días hasta el quiebre (la más urgente primero).
+    """
+    # Import local: servicio_reposicion importa servicios y explicacion, que
+    # no hacen falta para el resto de los reportes.
+    from erp.servicio_reposicion import ultimas_sugerencias
+
+    return [s for s in ultimas_sugerencias() if s.aceptada is None]
+
+
+def tablero(rol: str, hoy: date | None = None) -> dict:
+    """Datos del tablero de inicio, SOLO los que le corresponden al rol.
+
+    Lo que el rol no puede ver ni se calcula: el control está acá, en el
+    servidor, y no en la plantilla.
+        VENDEDOR       ventas
+        COMPRADOR      stock y reposición
+        ADMINISTRADOR  todo
+    """
+    hoy = hoy or hoy_local()
+    datos: dict = {"hoy": hoy}
+
+    if rol in ("ADMINISTRADOR", "VENDEDOR"):
+        datos["ventas"] = ventas_mes_vs_anterior(hoy)
+        desde, hasta = rango_ultimos_meses(hoy)
+        datos["meses"] = ventas_por_mes(desde, hasta)
+
+    if rol in ("ADMINISTRADOR", "COMPRADOR"):
+        metricas = metricas_productos()
+        datos["valor_inventario"] = metricas["valor_inventario"]
+        datos["a_reponer"] = metricas["a_reponer"]
+        pendientes = sugerencias_pendientes()
+        datos["pendientes"] = len(pendientes)
+        datos["urgentes"] = pendientes[:5]
+
+    return datos

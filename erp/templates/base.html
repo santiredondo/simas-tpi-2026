@@ -8,26 +8,29 @@
 </head>
 <body>
   <header class="barra">
-    <a class="marca" href="{{ url_for('productos.listar') }}">ERP grupo21</a>
+    <a class="marca" href="{{ url_for('inicio.panel') }}">ERP grupo21</a>
+    {# `activo` marca la sección actual según el blueprint de la pantalla. #}
+    {% set bp = request.blueprint %}
     <nav>
-      <a href="{{ url_for('productos.listar') }}">Productos</a>
-      <a href="{{ url_for('clientes.listar') }}">Clientes</a>
-      <a href="{{ url_for('ventas.listar') }}">Ventas</a>
+      <a href="{{ url_for('inicio.panel') }}" class="{{ 'activo' if bp == 'inicio' }}">Inicio</a>
+      <a href="{{ url_for('productos.listar') }}" class="{{ 'activo' if bp == 'productos' }}">Productos</a>
+      <a href="{{ url_for('clientes.listar') }}" class="{{ 'activo' if bp == 'clientes' }}">Clientes</a>
+      <a href="{{ url_for('ventas.listar') }}" class="{{ 'activo' if bp == 'ventas' }}">Ventas</a>
       {# Ocultar el link es solo comodidad: el acceso lo controla el servidor. #}
       {% if g.usuario and g.usuario.rol.nombre in ('COMPRADOR', 'ADMINISTRADOR') %}
-        <a href="{{ url_for('proveedores.listar') }}">Proveedores</a>
-        <a href="{{ url_for('compras.listar') }}">Compras</a>
-        <a href="{{ url_for('reposicion.listar') }}">Reposición</a>
+        <a href="{{ url_for('proveedores.listar') }}" class="{{ 'activo' if bp == 'proveedores' }}">Proveedores</a>
+        <a href="{{ url_for('compras.listar') }}" class="{{ 'activo' if bp == 'compras' }}">Compras</a>
+        <a href="{{ url_for('reposicion.listar') }}" class="{{ 'activo' if bp == 'reposicion' }}">Reposición</a>
       {% endif %}
       {% if g.usuario and g.usuario.rol.nombre in ('ADMINISTRADOR', 'VENDEDOR') %}
-        <a href="{{ url_for('reportes.ventas') }}">Ventas por mes</a>
+        <a href="{{ url_for('reportes.ventas') }}" class="{{ 'activo' if request.endpoint == 'reportes.ventas' }}">Ventas por mes</a>
       {% endif %}
       {% if g.usuario and g.usuario.rol.nombre in ('ADMINISTRADOR', 'COMPRADOR') %}
-        <a href="{{ url_for('reportes.stock') }}">Valor del stock</a>
+        <a href="{{ url_for('reportes.stock') }}" class="{{ 'activo' if request.endpoint == 'reportes.stock' }}">Valor del stock</a>
       {% endif %}
       {% if g.usuario and g.usuario.rol.nombre == 'ADMINISTRADOR' %}
-        <a href="{{ url_for('usuarios.listar') }}">Usuarios</a>
-        <a href="{{ url_for('usuarios.solicitudes') }}">Solicitudes</a>
+        <a href="{{ url_for('usuarios.listar') }}" class="{{ 'activo' if bp == 'usuarios' and request.endpoint != 'usuarios.solicitudes' }}">Usuarios</a>
+        <a href="{{ url_for('usuarios.solicitudes') }}" class="{{ 'activo' if request.endpoint == 'usuarios.solicitudes' }}">Solicitudes</a>
       {% endif %}
     </nav>
     {% if g.usuario %}

@@ -31,7 +31,7 @@ Esa exigencia determinó casi todas las decisiones que siguen. Si vas a cambiar 
 | Caducidad de sesión | Terminado | 5 automatizadas |
 | Registro de compras y proveedores | Terminado | 28 automatizadas |
 | IA: sugerencia de reposición (híbrido: números en Python, texto opcional por LLM) | Terminado | 29 automatizadas |
-| Reportes (ventas por mes, valor del stock, métricas de productos) | Terminado | 11 automatizadas |
+| Reportes y tablero de inicio (ventas por mes, valor del stock, KPIs por rol) | Terminado | 18 automatizadas |
 | Publicación en internet | Pendiente | — |
 
 ### Entregas de la cátedra ya cumplidas
@@ -62,7 +62,7 @@ erp/
   modelos.py         los 13 modelos de datos
   validaciones.py    validación de formularios (devuelve datos limpios + errores por campo)
   servicios.py       reglas de negocio de ventas y compras: confirmar, anular, mover stock, costo
-  reportes.py        consultas de reportes (ventas por mes, valor del stock), solo lectura
+  reportes.py        consultas de reportes y del tablero (solo lectura): ventas por mes, valor del stock, KPIs
   reposicion.py      cálculo de la sugerencia: funciones PURAS (sin Flask ni base)
   explicacion.py     texto de la sugerencia: plantilla o LLM opcional, con respaldo
   servicio_reposicion.py  lee ventas, guarda sugerencias, acepta/rechaza (decisión humana)
@@ -74,6 +74,7 @@ erp/
     proveedores.py   CRUD de proveedores (COMPRADOR y ADMINISTRADOR)
     compras.py       registro de compras (COMPRADOR y ADMINISTRADOR)
     reposicion.py    sugerencias de reposición (COMPRADOR y ADMINISTRADOR)
+    inicio.py        tablero de inicio «/» (cada rol ve solo sus tarjetas)
     reportes.py      reportes: ventas por mes (ADMIN/VENDEDOR), valor del stock (ADMIN/COMPRADOR)
     usuarios.py      CRUD de usuarios (solo ADMINISTRADOR)
     auth.py          login, logout, recuperación y cambio de contraseña
@@ -89,7 +90,7 @@ simular_historial.py 90 días de ventas simuladas para probar reposición (no du
 prueba_ventas.py     21 comprobaciones del flujo de ventas
 prueba_compras.py    28 comprobaciones de compras, costo y permisos
 prueba_reposicion.py 29 comprobaciones de cálculo, flujo, LLM falso y permisos
-prueba_reportes.py   11 comprobaciones de reportes y permisos (borra lo que crea)
+prueba_reportes.py   18 comprobaciones de reportes, tablero y permisos (anula y desactiva, no borra)
 prueba_seguridad.py  13 comprobaciones de las defensas
 prueba_caducidad.py   5 comprobaciones de la caducidad de sesión
 ```
@@ -190,7 +191,7 @@ python prueba_seguridad.py    # 13 comprobaciones
 python prueba_caducidad.py    #  5 comprobaciones
 python prueba_compras.py      # 28 comprobaciones
 python prueba_reposicion.py   # 29 comprobaciones
-python prueba_reportes.py     # 11 comprobaciones
+python prueba_reportes.py     # 18 comprobaciones
 ```
 
 Las seis se pueden correr las veces que haga falta: crean sus propios datos y los dejan desactivados al terminar.
@@ -299,7 +300,7 @@ Implementado con un enfoque **híbrido**. Diseño completo (fórmulas, por qué 
 
 ### 7.2b Reportes — HECHO
 
-`erp/reportes.py` (solo lectura) + blueprint `reportes`. Ventas por mes: solo CONFIRMADAS, el mes se asigna **después** de `a_hora_local`, montos en Decimal, gráfico SVG sin JS. Valor del stock: stock × costo de productos activos; los que no tienen costo van aparte. Permisos por ruta: ventas → ADMINISTRADOR/VENDEDOR, stock → ADMINISTRADOR/COMPRADOR. Las 3 métricas de arriba del listado de productos salen de `metricas_productos()`. Sin margen, CSV ni cambios de esquema (a propósito). Guion de la defensa: `docs/guion-demo.md`.
+`erp/reportes.py` (solo lectura) + blueprint `reportes`. Ventas por mes: solo CONFIRMADAS, el mes se asigna **después** de `a_hora_local`, montos en Decimal, gráfico SVG sin JS. Valor del stock: stock × costo de productos activos; los que no tienen costo van aparte. Permisos por ruta: ventas → ADMINISTRADOR/VENDEDOR, stock → ADMINISTRADOR/COMPRADOR. Las 3 métricas de arriba del listado de productos salen de `metricas_productos()`. Sin margen, CSV ni cambios de esquema (a propósito). **Tablero de inicio** (`/`, destino del login): `reportes.tablero(rol)` calcula solo lo que el rol puede ver (VENDEDOR ventas; COMPRADOR stock y reposición; ADMINISTRADOR todo); ventas del mes vs el MISMO TRAMO del mes anterior (variación «—» si el anterior da 0). Estilos: paleta y componentes en `erp/static/estilos.css` (`.btn-primario/-secundario/-peligro`, badges `.etiqueta--*`). Guion de la defensa: `docs/guion-demo.md`.
 
 ### 7.3 Pendientes menores
 

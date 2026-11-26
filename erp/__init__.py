@@ -27,6 +27,7 @@ def crear_app(config=Config) -> Flask:
         auth,
         clientes,
         compras,
+        inicio,
         productos,
         proveedores,
         reportes,
@@ -36,6 +37,7 @@ def crear_app(config=Config) -> Flask:
     )
 
     app.register_blueprint(auth.bp)
+    app.register_blueprint(inicio.bp)
     app.register_blueprint(productos.bp)
     app.register_blueprint(clientes.bp)
     app.register_blueprint(ventas.bp)
@@ -90,12 +92,6 @@ def crear_app(config=Config) -> Flask:
             return Markup(f'<input type="hidden" name="csrf" value="{token_csrf()}">')
 
         return {"campo_csrf": campo_csrf}
-
-    @app.get("/")
-    def inicio():
-        from flask import redirect, url_for
-
-        return redirect(url_for("productos.listar"))
 
     @app.template_filter("pesos")
     def formato_pesos(valor: Decimal | float | None) -> str:

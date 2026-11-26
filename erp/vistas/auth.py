@@ -23,7 +23,7 @@ bp = Blueprint("auth", __name__)
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if g.get("usuario") is not None:
-        return redirect(url_for("productos.listar"))
+        return redirect(url_for("inicio.panel"))
 
     siguiente = request.args.get("siguiente") or request.form.get("siguiente") or ""
 
@@ -112,7 +112,7 @@ def login():
     if siguiente.startswith("/") and not siguiente.startswith("//"):
         return redirect(siguiente)
 
-    return redirect(url_for("productos.listar"))
+    return redirect(url_for("inicio.panel"))
 
 
 @bp.post("/logout")
@@ -161,7 +161,7 @@ def cambiar_contrasena():
     db.session.commit()
 
     flash("Contraseña actualizada.", "exito")
-    return redirect(url_for("productos.listar"))
+    return redirect(url_for("inicio.panel"))
 
 
 @bp.route("/recuperar", methods=["GET", "POST"])
